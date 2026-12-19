@@ -215,23 +215,30 @@
         vec3 reflection = mix(teal, copper, smoothstep(-0.48, 0.68, N.x + N.y * 0.32));
         reflection = mix(reflection, pearl, fresnel * 0.55);
 
-        vec3 color = base * (0.34 + ndl1 * 0.16 + ndl2 * 0.08);
-        color += copper * (spec1 * 0.88 + ndl1 * 0.045);
-        color += teal * (spec2 * 0.88 + ndl2 * 0.055);
-        color += pearl * (spec3 * 0.58 + fresnel * 0.12);
+        // Broad, readable metallic lighting: preserve the sculpted liquid surface
+        // while avoiding the near-black result of narrow specular-only highlights.
+        vec3 ambientMetal = mix(vec3(0.035, 0.075, 0.085), vec3(0.12, 0.19, 0.20), heightMask);
+        vec3 color = ambientMetal * (0.72 + ndl1 * 0.22 + ndl2 * 0.14);
+        color += graphite * (0.16 + heightMask * 0.12);
+        color += copper * (spec1 * 1.48 + ndl1 * 0.19);
+        color += teal * (spec2 * 1.52 + ndl2 * 0.21);
+        color += pearl * (spec3 * 1.12 + fresnel * 0.24);
 
-        float foldedLine = pow(1.0 - abs(sin(vUv.x * 21.0 + vUv.y * 13.0 + vHeight * 17.0 + uTime * 0.07)), 25.0);
-        color += reflection * foldedLine * 0.065;
+        float foldedLine = pow(1.0 - abs(sin(vUv.x * 21.0 + vUv.y * 13.0 + vHeight * 17.0 + uTime * 0.07)), 18.0);
+        float broadRidge = smoothstep(0.36, 0.82, vRidge) * (0.42 + 0.58 * heightMask);
+        vec3 alloy = mix(teal, copper, smoothstep(-0.42, 0.58, N.x + N.y * 0.30));
+        color += alloy * (0.10 + broadRidge * 0.26);
+        color += reflection * foldedLine * 0.16;
         float brushed = 0.5 + 0.5 * sin(vUv.x * 410.0 + vUv.y * 165.0 + vHeight * 19.0);
-        color += vec3(0.12, 0.15, 0.15) * brushed * 0.012;
+        color += vec3(0.20, 0.24, 0.23) * brushed * 0.022;
 
         vec2 centered = vUv - 0.5;
-        float vignette = smoothstep(0.82, 0.12, length(centered * vec2(1.0, 0.82)));
-        color *= 0.66 + vignette * 0.34;
-        float sideFade = smoothstep(1.04, 0.28, abs(centered.x) * 1.18);
-        color *= 0.80 + sideFade * 0.20;
+        float vignette = smoothstep(0.92, 0.08, length(centered * vec2(1.0, 0.82)));
+        color *= 0.84 + vignette * 0.16;
+        float sideFade = smoothstep(1.08, 0.22, abs(centered.x) * 1.18);
+        color *= 0.88 + sideFade * 0.12;
         float grain = fract(sin(dot(vUv * uResolution + uTime, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-        color += grain * 0.006;
+        color += grain * 0.004;
         gl_FragColor = vec4(color, 1.0);
       }
     `;
