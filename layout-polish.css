@@ -1122,7 +1122,7 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
     radial-gradient(ellipse 48% 20% at 77% 69%,transparent 43%,rgba(196,125,93,.19) 45%,rgba(196,125,93,.06) 48%,transparent 53%),
     repeating-linear-gradient(128deg,transparent 0 84px,rgba(169,210,207,.035) 85px,transparent 87px);
   opacity:.9;
-  transform:perspective(900px) rotateX(7deg) translate3d(calc(var(--horus-shift-x,0px) * -1.2),var(--horus-scroll-shift,-0px),0) scale(1.08);
+  transform:perspective(900px) rotateX(7deg) translate3d(var(--horus-inverse-shift-x,0px),var(--horus-scroll-shift,0px),0) scale(1.08);
   transform-origin:center;
   animation:horus-depth-ribbons 34s ease-in-out infinite alternate;
   will-change:transform;
@@ -1131,5 +1131,5 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
 .scene-vignette{z-index:2;pointer-events:none}
 @keyframes horus-depth-drift{0%{translate:-1.2% .8%;scale:1}100%{translate:1.5% -1.1%;scale:1.055}}
 @keyframes horus-depth-ribbons{0%{rotate:-1.1deg}100%{rotate:1.1deg}}
-@media(max-width:850px){.scene-layer:before{opacity:.82;filter:blur(18px)}.scene-layer:after{opacity:.58;transform:translateY(calc(var(--horus-scroll) * -20px)) scale(1.04)}.scene-layer canvas{opacity:.55!important}}
+@media(max-width:850px){.scene-layer:before{opacity:.82;filter:blur(18px)}.scene-layer:after{opacity:.58;transform:translateY(var(--horus-scroll-shift,0px)) scale(1.04)}.scene-layer canvas{opacity:.55!important}}
 @media(prefers-reduced-motion:reduce){.scene-layer:before,.scene-layer:after{animation:none!important;transform:none!important}.scene-layer canvas{opacity:.28!important}}
