@@ -77,3 +77,21 @@ assert.match(scene, /setRenderState\('active'/, 'global 3D renderer exposes its 
 assert.match(scene, /horus-scene-status/, 'renderer status is announced to assistive technology');
 
 console.log('HORUS unified founder experience: all integration, interaction, asset, audio, and 3D checks passed.');
+
+const layout = readFileSync('layout-polish.css', 'utf8');
+assert.ok(html.includes('layout-polish.css'), 'release layout stylesheet is loaded after the legacy sheet');
+assert.ok(layout.includes('.founder-visual') && layout.includes('position: relative !important'), 'founder visual remains in normal document flow');
+assert.ok(layout.includes('.project-index-sticky') && layout.includes('position: relative'), 'project index no longer pins a tall panel');
+assert.ok(layout.includes('@media (max-width: 850px)'), 'tablet and mobile founder layout breakpoint exists');
+assert.ok(layout.includes('@media (prefers-reduced-motion: reduce)'), 'release overrides preserve reduced-motion support');
+assert.ok(scene.includes('const sizeRatio = compact ? 0.82 : tablet ? 0.80 : 0.77'), 'WebGL torus width follows the CSS ring at responsive sizes');
+assert.ok(scene.includes('const centerRatio = compact ? 0.424 : tablet ? 0.435 : 0.433'), 'WebGL torus is vertically aligned with the CSS halo');
+assert.ok(script.includes("portraitGallery.addEventListener('keydown'"), 'portrait gallery supports keyboard navigation');
+assert.ok(script.includes("event.key === 'ArrowRight'"), 'RTL arrow-key navigation is wired');
+
+const allIds = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const duplicateIds = allIds.filter((value, index) => allIds.indexOf(value) !== index);
+assert.deepEqual([...new Set(duplicateIds)], [], 'HTML contains no duplicate IDs');
+const localAnchors = [...html.matchAll(/\\bhref="#([^"]+)"/g)].map(match => match[1]);
+assert.deepEqual([...new Set(localAnchors.filter(anchor => !allIds.includes(anchor)))], [], 'all in-page anchors resolve');
+
