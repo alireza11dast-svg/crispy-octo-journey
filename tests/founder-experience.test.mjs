@@ -60,7 +60,7 @@ assert.doesNotMatch(script, /gallery-card/, 'old portrait gallery behavior is re
 assert.match(scene, /ogl@1\.0\.11/, 'OGL version is pinned');
 assert.match(scene, /new Geometry/, 'surface uses real indexed 3D geometry');
 assert.match(scene, /makeTorusGeometry/, 'portrait halo uses a real 3D torus mesh');
-assert.match(scene, /tubeRadius = 0\.052/, 'metal halo has a visible physical tube profile');
+assert.match(scene, /majorSegments = 192, tubeSegments = 40, majorRadius = 1\.0, tubeRadius = 0\.036/, 'metal halo uses a smooth high-resolution physical tube profile');
 assert.match(scene, /Math\.min\(0\.94, visibility \* 0\.94\)/, 'metal halo opacity is visible while the founder frame is on screen');
 assert.match(scene, /portalMesh\.scale\.set/, '3D halo follows the portrait frame dimensions');
 assert.match(scene, /portalMesh\.position\.x/, '3D halo follows the portrait frame horizontal position');
