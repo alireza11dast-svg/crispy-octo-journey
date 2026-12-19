@@ -101,6 +101,8 @@ jobs:
           optimized = sorted((root / 'assets/optimized').glob('*.webp'))
           if len(optimized) != 12:
               raise SystemExit(f'Expected 12 responsive WebP variants, found {len(optimized)}')
+          if not (root / 'assets/optimized/horus-founder-card.png').is_file():
+              raise SystemExit('Missing generated HORUS social preview card.')
           print(f'Validated {len(optimized)} generated responsive WebP portrait variants.')
           html = (root / 'index.html').read_text(encoding='utf-8')
           script = (root / 'script.js').read_text(encoding='utf-8')
