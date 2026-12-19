@@ -4,7 +4,7 @@
 Original PNGs are kept unchanged. These generated variants are build artifacts only.
 """
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "optimized"
@@ -61,16 +61,16 @@ def build_social_card() -> None:
     portrait_path = ROOT / "assets/incoming/Bearded Man Portrait Cutout.png"
     with Image.open(portrait_path) as source:
         portrait = source.convert("RGBA")
-    target_height = 620
+    target_height = 590
     target_width = round(portrait.width * target_height / portrait.height)
     portrait = portrait.resize((target_width, target_height), Image.Resampling.LANCZOS)
-    px = 790
-    py = 5
+    px = 735
+    py = 20
     alpha = portrait.getchannel("A")
     shadow = Image.new("RGBA", portrait.size, (0, 0, 0, 0))
     shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(18)).point(lambda value: int(value * 0.62)))
     base_rgba = base.convert("RGBA")
-    base_rgba.alpha_composite(shadow, (px + 8, py + 12))
+    base_rgba.alpha_composite(shadow, (px + 8, py + 8))
     base_rgba.alpha_composite(portrait, (px, py))
     card = base_rgba.convert("RGB")
     out = OUT / "horus-founder-card.png"
