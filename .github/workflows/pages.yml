@@ -140,7 +140,7 @@ jobs:
       - name: Install browser QA dependencies
         run: |
           npm init -y
-          npm install --no-audit --no-fund --save-dev playwright@1.66.1 @axe-core/playwright@4.14.1
+          npm install --no-audit --no-fund --save-dev playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0
       - name: Install Chromium for responsive QA
         run: npx playwright install --with-deps chromium
       - name: Run desktop, tablet, mobile and accessibility checks
