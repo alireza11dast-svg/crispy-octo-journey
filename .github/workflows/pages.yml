@@ -41,6 +41,7 @@ jobs:
           test -s scene.js
           test -s layout-polish.css
           test -s portrait-presence.css
+          test -s visual-refinement.css
           test -s portrait-presence.js
           test -s tests/browser-audit.mjs
           test -s tests/lighthouse-summary.mjs
@@ -69,7 +70,7 @@ jobs:
                       self.ids.add(attrs['id'])
                   for key in ('src', 'href'):
                       value = attrs.get(key, '')
-                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js', 'layout-polish.css', 'portrait-presence.css', 'portrait-presence.js', 'robots.txt', 'sitemap.xml')):
+                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js', 'layout-polish.css', 'portrait-presence.css', 'portrait-presence.js', 'visual-refinement.css', 'robots.txt', 'sitemap.xml')):
                           self.refs.append(value.split('#')[0].split('?')[0])
                       if key == 'href' and value.startswith('#'):
                           self.anchors.append(value[1:])
