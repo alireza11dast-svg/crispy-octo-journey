@@ -107,5 +107,4 @@
   draw();
   setRenderState('active', 'پس‌زمینه تیره با بافت ثابت و سبک فعال است.');
   window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('scroll', updateScroll, { passive: true });
 })();
