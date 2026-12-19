@@ -109,7 +109,7 @@ assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/, 'previe
 
 const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
 assert.ok(browserAudit.includes('hasAlphaChannel'), 'browser audit verifies real PNG alpha-channel support');
-assert.ok(browserAudit.includes('cornerOpaqueRatio'), 'browser audit checks corner patches for residual opaque background');
+assert.ok(browserAudit.includes('topCornerOpaqueRatio'), 'browser audit checks corner patches for residual opaque background');
 assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
 
 assert.ok(script.includes("portraitGallery.style.setProperty('--gallery-shift-x'"), 'scroll-linked founder frame movement uses CSS variables');
