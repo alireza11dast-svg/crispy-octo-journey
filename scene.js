@@ -13,6 +13,7 @@
     document.documentElement.dataset.horusRenderer = state;
     if (rendererStatus) rendererStatus.textContent = message;
   };
+  stage.classList.add('scene-css-ready');
   const fallback = (error) => {
     stage.classList.add('scene-fallback');
     canvas.hidden = true;
