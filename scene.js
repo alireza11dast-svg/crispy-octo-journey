@@ -228,6 +228,145 @@
     const mesh = new Mesh(gl, { geometry, program });
     mesh.setParent(scene);
 
+    // A real indexed torus is rendered in the same WebGL scene behind the transparent portrait.
+    const makeTorusGeometry = (majorSegments = 144, tubeSegments = 22, majorRadius = 1.0, tubeRadius = 0.035) => {
+      const ringPositions = new Float32Array((majorSegments + 1) * (tubeSegments + 1) * 3);
+      const ringNormals = new Float32Array((majorSegments + 1) * (tubeSegments + 1) * 3);
+      const ringUvs = new Float32Array((majorSegments + 1) * (tubeSegments + 1) * 2);
+      const ringIndices = new Uint16Array(majorSegments * tubeSegments * 6);
+      let v = 0;
+      for (let i = 0; i <= majorSegments; i++) {
+        const u = (i / majorSegments) * Math.PI * 2;
+        for (let j = 0; j <= tubeSegments; j++) {
+          const a = (j / tubeSegments) * Math.PI * 2;
+          const nx = Math.cos(a) * Math.cos(u);
+          const ny = Math.cos(a) * Math.sin(u);
+          const nz = Math.sin(a);
+          ringPositions.set([
+            (majorRadius + tubeRadius * Math.cos(a)) * Math.cos(u),
+            (majorRadius + tubeRadius * Math.cos(a)) * Math.sin(u),
+            tubeRadius * Math.sin(a)
+          ], v * 3);
+          ringNormals.set([nx, ny, nz], v * 3);
+          ringUvs.set([i / majorSegments, j / tubeSegments], v * 2);
+          v++;
+        }
+      }
+      let k = 0;
+      for (let i = 0; i < majorSegments; i++) {
+        for (let j = 0; j < tubeSegments; j++) {
+          const a = i * (tubeSegments + 1) + j;
+          const b = a + tubeSegments + 1;
+          ringIndices[k++] = a; ringIndices[k++] = b; ringIndices[k++] = a + 1;
+          ringIndices[k++] = a + 1; ringIndices[k++] = b; ringIndices[k++] = b + 1;
+        }
+      }
+      return new Geometry(gl, {
+        position: { size: 3, data: ringPositions },
+        normal: { size: 3, data: ringNormals },
+        uv: { size: 2, data: ringUvs },
+        index: { data: ringIndices }
+      });
+    };
+
+    const portalVertex = `
+      precision highp float;
+      attribute vec3 position;
+      attribute vec3 normal;
+      attribute vec2 uv;
+      uniform mat4 modelViewMatrix;
+      uniform mat4 projectionMatrix;
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec2 vUv;
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        vNormal = normalize(mat3(modelViewMatrix) * normal);
+        vViewPosition = -mvPosition.xyz;
+        vUv = uv;
+      }
+    `;
+    const portalFragment = `
+      precision highp float;
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform float uOpacity;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewPosition);
+        vec3 L1 = normalize(vec3(-0.45, 0.74, 0.88));
+        vec3 L2 = normalize(vec3(0.82, -0.25, 0.72));
+        float diffuse1 = max(dot(N, L1), 0.0);
+        float diffuse2 = max(dot(N, L2), 0.0);
+        float spec1 = pow(max(dot(reflect(-L1, N), V), 0.0), 72.0);
+        float spec2 = pow(max(dot(reflect(-L2, N), V), 0.0), 42.0);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+        vec3 copper = vec3(0.72, 0.34, 0.20);
+        vec3 teal = vec3(0.22, 0.66, 0.64);
+        vec3 silver = vec3(0.76, 0.86, 0.82);
+        float sweep = smoothstep(0.04, 0.96, fract(vUv.x + uTime * 0.012));
+        vec3 alloy = mix(copper, teal, smoothstep(0.12, 0.88, vUv.x + 0.12 * sin(uTime * 0.18)));
+        vec3 color = alloy * (0.16 + diffuse1 * 0.20 + diffuse2 * 0.10);
+        color += copper * spec1 * 0.88;
+        color += teal * spec2 * 0.78;
+        color += silver * fresnel * 0.34;
+        color += silver * sweep * pow(max(dot(N, normalize(L1 + L2)), 0.0), 18.0) * 0.08;
+        gl_FragColor = vec4(color, uOpacity * (0.60 + fresnel * 0.40));
+      }
+    `;
+    const portalUniforms = {
+      uTime: { value: 0 },
+      uOpacity: { value: 0 }
+    };
+    const portalProgram = new Program(gl, {
+      vertex: portalVertex,
+      fragment: portalFragment,
+      uniforms: portalUniforms,
+      transparent: true,
+      depthWrite: false,
+      cullFace: null
+    });
+    const portalMesh = new Mesh(gl, {
+      geometry: makeTorusGeometry(),
+      program: portalProgram,
+      renderOrder: 2,
+      frustumCulled: false
+    });
+    portalMesh.setParent(scene);
+    portalMesh.position.z = 0.72;
+    portalMesh.rotation.x = 0.24;
+    portalMesh.rotation.z = -0.22;
+
+    const founderFrame = document.getElementById('founder-portrait-frame');
+    const updatePortraitPortal = (now = 0) => {
+      if (!founderFrame) {
+        portalUniforms.uOpacity.value = 0;
+        return;
+      }
+      const rect = founderFrame.getBoundingClientRect();
+      const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      const visibility = Math.min(1, visibleHeight / Math.max(1, rect.height));
+      const width = Math.max(1, window.innerWidth);
+      const height = Math.max(1, window.innerHeight);
+      const distance = Math.max(0.1, camera.position.z - portalMesh.position.z);
+      const viewHeight = 2 * Math.tan((camera.fov * Math.PI / 180) * 0.5) * distance;
+      const viewWidth = viewHeight * (width / height);
+      const worldPerPixel = viewWidth / width;
+      const centerX = rect.left + rect.width * 0.5;
+      const centerY = rect.top + rect.height * 0.49;
+      portalMesh.position.x = ((centerX / width) - 0.5) * viewWidth;
+      portalMesh.position.y = (0.5 - (centerY / height)) * viewHeight;
+      const diameter = Math.max(0, rect.width * 0.94) * worldPerPixel;
+      const scale = diameter * 0.5;
+      portalMesh.scale.set(scale, scale, scale);
+      portalMesh.rotation.x = 0.22 + Math.sin(now * 0.00017) * 0.025;
+      portalMesh.rotation.z = -0.22 + Math.sin(now * 0.00013) * 0.035;
+      portalUniforms.uOpacity.value = Math.min(0.86, visibility * 0.86);
+    };
+
     const resize = () => {
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
