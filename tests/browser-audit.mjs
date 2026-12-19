@@ -146,6 +146,41 @@ try {
       };
     });
 
+    if (viewport.width > 850) {
+      const cursorPoint = { x: Math.round(viewport.width * 0.52), y: Math.round(viewport.height * 0.42) };
+      await page.mouse.move(cursorPoint.x, cursorPoint.y);
+      const pointerAudit = await page.locator('#physics-cursor').evaluate(element => {
+        const ring = element.querySelector('.cursor-ring');
+        const rect = ring?.getBoundingClientRect();
+        return {
+          active: element.classList.contains('is-active'),
+          bodyClass: document.body.classList.contains('has-physics-cursor'),
+          ringCenter: rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null,
+          childCount: element.children.length,
+          trailCount: element.querySelectorAll('.cursor-trail').length,
+          computedDisplay: getComputedStyle(element).display,
+          computedOpacity: getComputedStyle(element).opacity
+        };
+      });
+      const cursorDistance = pointerAudit.ringCenter
+        ? Math.hypot(pointerAudit.ringCenter.x - cursorPoint.x, pointerAudit.ringCenter.y - cursorPoint.y)
+        : Infinity;
+      if (!pointerAudit.active || !pointerAudit.bodyClass || pointerAudit.childCount !== 2 ||
+          pointerAudit.trailCount !== 0 || pointerAudit.computedDisplay === 'none' ||
+          Number.parseFloat(pointerAudit.computedOpacity) < 0.9 || cursorDistance > 2) {
+        failed = true;
+        report.pageErrors.push({
+          viewport: viewport.name,
+          message: 'Precision cursor did not track the pointer directly or still contains trail elements.',
+          pointerAudit,
+          pointer: cursorPoint,
+          cursorDistance: Number.isFinite(cursorDistance) ? Number(cursorDistance.toFixed(2)) : null
+        });
+      }
+      report.cursorAudit = report.cursorAudit || [];
+      report.cursorAudit.push({ viewport: viewport.name, ...pointerAudit, cursorDistance: Number.isFinite(cursorDistance) ? Number(cursorDistance.toFixed(2)) : null });
+    }
+
     if (metrics.horizontalOverflow) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Horizontal document overflow: ' + metrics.documentWidth + 'px > ' + metrics.clientWidth + 'px' });
