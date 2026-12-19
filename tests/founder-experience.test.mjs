@@ -109,7 +109,9 @@ const externalBlankLinks = [...html.matchAll(/<a\b([^>]*)>/gi)].map(match => mat
 assert.ok(externalBlankLinks.every(attrs => /\brel="[^"]*noopener/.test(attrs)), 'external new-window links use rel=noopener');
 assert.match(html, /<html lang="fa" dir="rtl">/, 'document declares Persian language and RTL direction');
 assert.match(html, /name="viewport"/, 'document declares a responsive viewport');
-assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/, 'preview remains excluded from search indexing');
+assert.match(html, /name="robots" content="index,follow/, 'public founder resume is crawlable and indexable');
+assert.match(html, /rel="canonical"/, 'canonical URL is declared');
+assert.match(html, /application\\/ld\\+json/, 'Person and Organization structured data is embedded');
 
 
 const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
