@@ -52,3 +52,11 @@
 - [ ] Browser screenshots and Lighthouse JSON reports are attached as workflow artifacts.
 - [ ] `main` remains unchanged until separately approved.
 - [ ] `hrus.ir` remains unchanged until separately approved.
+
+
+## Editorial redesign v2
+- [ ] Review Estedad typography at desktop and mobile widths.
+- [ ] Confirm larger body text and headings remain readable without clipping.
+- [ ] Confirm the service descriptions reveal on hover/focus and remain visible on touch layouts.
+- [ ] Confirm the two-column selected-media grid collapses cleanly on mobile.
+- [ ] Review the biography's visual density and content hierarchy before production integration.
