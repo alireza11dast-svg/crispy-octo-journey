@@ -1,140 +1,294 @@
-// OGL 1.0.11 shader field. A CSS gradient remains as the no-WebGL fallback.
+// HORUS global liquid-metal environment
+// OGL 1.0.11 — pinned, zero-dependency WebGL renderer; portrait identity stays in original PNGs.
 (async () => {
   const stage = document.getElementById('horus-scene-stage');
   const canvas = document.getElementById('horus-scene');
   if (!stage || !canvas) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches;
+  const fallback = (error) => {
+    stage.classList.add('scene-fallback');
+    canvas.hidden = true;
+    if (error) console.warn('HORUS liquid-metal fallback:', error);
+  };
+
   try {
     const ogl = await import('https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js');
-    const Renderer = ogl.Renderer, Program = ogl.Program, Mesh = ogl.Mesh, Triangle = ogl.Triangle, Vec2 = ogl.Vec2;
+    const { Renderer, Camera, Transform, Geometry, Program, Mesh } = ogl;
+
     const renderer = new Renderer({
-      canvas: canvas,
-      alpha: true,
+      canvas,
+      alpha: false,
       antialias: false,
-      dpr: Math.min(window.devicePixelRatio || 1, coarsePointer ? 1 : 1.35),
-      powerPreference: 'low-power'
+      dpr: Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.15 : 1.65),
+      powerPreference: coarsePointer ? 'low-power' : 'high-performance'
     });
     const gl = renderer.gl;
-    gl.clearColor(0, 0, 0, 0);
+    if (!gl || gl.isContextLost()) throw new Error('WebGL context is unavailable.');
+    gl.clearColor(0.025, 0.039, 0.047, 1);
 
-    const vertex = [
-      'attribute vec2 position;',
-      'varying vec2 vUv;',
-      'void main() {',
-      '  vUv = position * 0.5 + 0.5;',
-      '  gl_Position = vec4(position, 0.0, 1.0);',
-      '}'
-    ].join('\n');
-
-    const fragment = [
-      'precision highp float;',
-      'varying vec2 vUv;',
-      'uniform vec2 uResolution;',
-      'uniform vec2 uPointer;',
-      'uniform float uTime;',
-      'uniform float uScroll;',
-      'float hash21(vec2 p) {',
-      '  p = fract(p * vec2(123.34, 456.21));',
-      '  p += dot(p, p + 45.32);',
-      '  return fract(p.x * p.y);',
-      '}',
-      'float noise(vec2 p) {',
-      '  vec2 i = floor(p);',
-      '  vec2 f = fract(p);',
-      '  f = f * f * (3.0 - 2.0 * f);',
-      '  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);',
-      '}',
-      'float fbm(vec2 p) {',
-      '  float value = 0.0;',
-      '  float amplitude = 0.5;',
-      '  for (int i = 0; i < 4; i++) { value += noise(p) * amplitude; p *= 2.02; amplitude *= 0.5; }',
-      '  return value;',
-      '}',
-      'void main() {',
-      '  float aspect = uResolution.x / max(1.0, uResolution.y);',
-      '  vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);',
-      '  vec2 pointer = (uPointer - 0.5) * vec2(aspect, 1.0);',
-      '  float time = uTime * 0.075 + uScroll * 0.42;',
-      '  float n1 = fbm(p * 1.25 + vec2(time, -time * 0.68));',
-      '  float n2 = fbm(p * 2.1 + vec2(-time * 0.48, time * 0.58) + n1);',
-      '  vec2 warp = p + 0.19 * vec2(fbm(p * 1.45 + n2 + time * 0.22), fbm(p * 1.7 - n1 - time * 0.17));',
-      '  float pointerField = exp(-length(p - pointer) * 2.2);',
-      '  warp += (pointer - p) * pointerField * 0.13;',
-      '  float fluid = fbm(warp * 2.25 + vec2(time * 0.18, -time * 0.12));',
-      '  float copperGlow = exp(-length(warp - vec2(-0.45, 0.18)) * 2.7);',
-      '  float iceGlow = exp(-length(warp - vec2(0.48, -0.22)) * 2.4);',
-      '  float horizon = smoothstep(-0.62, 0.52, warp.y + (fluid - 0.5) * 0.45);',
-      '  vec3 navy = vec3(0.055, 0.085, 0.145);',
-      '  vec3 deep = vec3(0.075, 0.13, 0.19);',
-      '  vec3 copper = vec3(0.38, 0.19, 0.14);',
-      '  vec3 ice = vec3(0.22, 0.38, 0.42);',
-      '  vec3 color = mix(navy, deep, horizon * 0.58 + fluid * 0.16);',
-      '  color += copper * copperGlow * (0.18 + fluid * 0.12);',
-      '  color += ice * iceGlow * (0.19 + fluid * 0.10);',
-      '  color += vec3(0.10, 0.15, 0.18) * pointerField * 0.12;',
-      '  float vignette = smoothstep(1.35, 0.18, length(p * vec2(0.78, 0.9)));',
-      '  color *= 0.78 + vignette * 0.22;',
-      '  color += (hash21(vUv * uResolution + uTime) - 0.5) * 0.007;',
-      '  gl_FragColor = vec4(color, 0.78);',
-      '}'
-    ].join('\n');
-
-    const pointer = new Vec2(0.5, 0.5);
-    const program = new Program(gl, {
-      vertex: vertex,
-      fragment: fragment,
-      transparent: true,
-      uniforms: {
-        uResolution: { value: new Vec2(1, 1) },
-        uPointer: { value: pointer },
-        uTime: { value: 0 },
-        uScroll: { value: 0 }
+    // Dense indexed plane: actual displaced vertices create spatial surface depth.
+    const columns = coarsePointer ? 118 : 176;
+    const rows = coarsePointer ? 78 : 112;
+    const planeWidth = 10.8;
+    const planeHeight = 7.0;
+    const positions = new Float32Array((columns + 1) * (rows + 1) * 3);
+    const uvs = new Float32Array((columns + 1) * (rows + 1) * 2);
+    const indices = new Uint16Array(columns * rows * 6);
+    let vertex = 0;
+    for (let y = 0; y <= rows; y++) {
+      for (let x = 0; x <= columns; x++) {
+        const u = x / columns;
+        const v = y / rows;
+        positions[vertex * 3] = (u - 0.5) * planeWidth;
+        positions[vertex * 3 + 1] = (v - 0.5) * planeHeight;
+        positions[vertex * 3 + 2] = 0;
+        uvs[vertex * 2] = u;
+        uvs[vertex * 2 + 1] = v;
+        vertex++;
       }
+    }
+    let index = 0;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < columns; x++) {
+        const a = y * (columns + 1) + x;
+        const b = a + 1;
+        const c = a + columns + 1;
+        const d = c + 1;
+        indices[index++] = a; indices[index++] = c; indices[index++] = b;
+        indices[index++] = b; indices[index++] = c; indices[index++] = d;
+      }
+    }
+
+    const geometry = new Geometry(gl, {
+      position: { size: 3, data: positions },
+      uv: { size: 2, data: uvs },
+      index: { data: indices }
     });
-    const mesh = new Mesh(gl, { geometry: new Triangle(gl), program: program });
-    const updateSize = () => {
+
+    const vertexShader = `
+      precision highp float;
+      attribute vec3 position;
+      attribute vec2 uv;
+      uniform mat4 modelViewMatrix;
+      uniform mat4 projectionMatrix;
+      uniform float uTime;
+      uniform float uScroll;
+      uniform vec2 uPointer;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying float vHeight;
+      varying float vRidge;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+      float fbm(vec2 p) {
+        float value = 0.0;
+        float amp = 0.52;
+        for (int i = 0; i < 5; i++) {
+          value += noise(p) * amp;
+          p = p * 2.02 + vec2(13.7, 7.3);
+          amp *= 0.48;
+        }
+        return value;
+      }
+      float surfaceHeight(vec2 p, float t) {
+        vec2 flow = p;
+        float broad = fbm(p * 0.78 + vec2(t * 0.10, -t * 0.07));
+        flow += 0.36 * vec2(
+          fbm(p * 1.08 + broad + vec2(t * 0.08, -t * 0.04)),
+          fbm(p * 0.94 - broad + vec2(-t * 0.05, t * 0.09))
+        );
+        float fine = fbm(flow * 2.0 + vec2(-t * 0.12, t * 0.08));
+        float folds = sin(flow.x * 2.45 + sin(flow.y * 2.1 + t * 0.12) * 1.25 + fine * 3.8);
+        float longWave = sin((flow.x * 0.75 - flow.y * 0.6) * 1.75 + t * 0.18);
+        return (fine - 0.48) * 0.72 + folds * 0.13 + longWave * 0.085;
+      }
+
+      void main() {
+        float t = uTime * 0.22 + uScroll * 2.5;
+        vec2 p = position.xy;
+        float pointerInfluence = exp(-length(p - uPointer) * 0.72);
+        vec2 deformed = p + (uPointer - p) * pointerInfluence * 0.10;
+        float height = surfaceHeight(deformed, t);
+
+        float e = 0.012;
+        float dx = surfaceHeight(deformed + vec2(e, 0.0), t) - surfaceHeight(deformed - vec2(e, 0.0), t);
+        float dy = surfaceHeight(deformed + vec2(0.0, e), t) - surfaceHeight(deformed - vec2(0.0, e), t);
+        vec3 objectNormal = normalize(vec3(-dx * 0.46 / (2.0 * e), -dy * 0.46 / (2.0 * e), 1.0));
+
+        vec3 displaced = position;
+        displaced.xy = deformed;
+        displaced.z += height * 0.46;
+
+        vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        vUv = uv;
+        vNormal = normalize(mat3(modelViewMatrix) * objectNormal);
+        vViewPosition = -mvPosition.xyz;
+        vHeight = height;
+        vRidge = 0.5 + 0.5 * sin(deformed.x * 2.45 + sin(deformed.y * 2.1 + t * 0.12) * 1.25 + height * 6.0);
+      }
+    `;
+
+    const fragmentShader = `
+      precision highp float;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying float vHeight;
+      varying float vRidge;
+      uniform vec2 uResolution;
+      uniform float uTime;
+      uniform float uScroll;
+
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewPosition);
+        vec3 L1 = normalize(vec3(-0.54, 0.68, 0.92));
+        vec3 L2 = normalize(vec3(0.78, -0.22, 0.72));
+        vec3 L3 = normalize(vec3(0.10, 0.94, 0.42));
+
+        float ndl1 = max(dot(N, L1), 0.0);
+        float ndl2 = max(dot(N, L2), 0.0);
+        float roughness = mix(0.22, 0.42, vRidge);
+        float exponent = mix(82.0, 24.0, roughness);
+        float spec1 = pow(max(dot(reflect(-L1, N), V), 0.0), exponent);
+        float spec2 = pow(max(dot(reflect(-L2, N), V), 0.0), exponent * 0.72);
+        float spec3 = pow(max(dot(reflect(-L3, N), V), 0.0), exponent * 1.2);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+        vec3 deep = vec3(0.012, 0.022, 0.030);
+        vec3 graphite = vec3(0.074, 0.105, 0.112);
+        vec3 steel = vec3(0.24, 0.34, 0.34);
+        vec3 copper = vec3(0.58, 0.255, 0.15);
+        vec3 teal = vec3(0.10, 0.47, 0.46);
+        vec3 pearl = vec3(0.58, 0.70, 0.68);
+
+        float heightMask = smoothstep(-0.34, 0.32, vHeight + N.y * 0.08);
+        vec3 base = mix(deep, graphite, heightMask * 0.84);
+        base = mix(base, steel, smoothstep(0.48, 0.88, vRidge) * 0.23);
+        vec3 reflection = mix(teal, copper, smoothstep(-0.48, 0.68, N.x + N.y * 0.32));
+        reflection = mix(reflection, pearl, fresnel * 0.55);
+
+        vec3 color = base * (0.34 + ndl1 * 0.16 + ndl2 * 0.08);
+        color += copper * (spec1 * 0.88 + ndl1 * 0.045);
+        color += teal * (spec2 * 0.88 + ndl2 * 0.055);
+        color += pearl * (spec3 * 0.58 + fresnel * 0.12);
+
+        float foldedLine = pow(1.0 - abs(sin(vUv.x * 21.0 + vUv.y * 13.0 + vHeight * 17.0 + uTime * 0.07)), 25.0);
+        color += reflection * foldedLine * 0.065;
+        float brushed = 0.5 + 0.5 * sin(vUv.x * 410.0 + vUv.y * 165.0 + vHeight * 19.0);
+        color += vec3(0.12, 0.15, 0.15) * brushed * 0.012;
+
+        vec2 centered = vUv - 0.5;
+        float vignette = smoothstep(0.82, 0.12, length(centered * vec2(1.0, 0.82)));
+        color *= 0.66 + vignette * 0.34;
+        float sideFade = smoothstep(1.04, 0.28, abs(centered.x) * 1.18);
+        color *= 0.80 + sideFade * 0.20;
+        float grain = fract(sin(dot(vUv * uResolution + uTime, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        color += grain * 0.006;
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    const camera = new Camera(gl, { fov: 38, near: 0.1, far: 80 });
+    camera.position.z = 8.0;
+    const scene = new Transform();
+    const pointer = { x: 0, y: 0 };
+    const uniforms = {
+      uTime: { value: 0 },
+      uScroll: { value: 0 },
+      uPointer: { value: { x: 0, y: 0 } },
+      uResolution: { value: { x: 1, y: 1 } }
+    };
+    const program = new Program(gl, { vertex: vertexShader, fragment: fragmentShader, uniforms });
+    const mesh = new Mesh(gl, { geometry, program });
+    mesh.setParent(scene);
+
+    const resize = () => {
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
       renderer.setSize(width, height);
-      program.uniforms.uResolution.value.set(width, height);
+      camera.perspective({ aspect: width / height, fov: coarsePointer ? 44 : 38, near: 0.1, far: 80 });
+      uniforms.uResolution.value.x = renderer.width;
+      uniforms.uResolution.value.y = renderer.height;
+      if (reducedMotion) renderer.render({ scene, camera });
     };
-    updateSize();
-    window.addEventListener('resize', updateSize, { passive: true });
+    resize();
 
     let scrollRatio = 0;
+    const updateScroll = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollRatio = Math.min(1, Math.max(0, window.scrollY / max));
+    };
+    updateScroll();
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', resize, { passive: true });
+
+    if (!coarsePointer && !reducedMotion) {
+      window.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') return;
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        pointer.x = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * Math.min(10.0, 5.5 * aspect);
+        pointer.y = (0.5 - event.clientY / Math.max(1, window.innerHeight)) * 6.2;
+      }, { passive: true });
+    }
+
+    let frame = 0;
     let lastFrame = 0;
-    let frameId = 0;
-    const frameInterval = coarsePointer ? 1000 / 24 : 1000 / 32;
+    const fps = coarsePointer ? 30 : 40;
+    const frameInterval = 1000 / fps;
     const renderFrame = (now) => {
-      frameId = requestAnimationFrame(renderFrame);
+      frame = requestAnimationFrame(renderFrame);
       if (document.hidden || now - lastFrame < frameInterval) return;
       lastFrame = now;
-      program.uniforms.uTime.value = reducedMotion ? 0 : now * 0.001;
-      program.uniforms.uScroll.value = scrollRatio;
-      renderer.render({ scene: mesh });
-      if (reducedMotion) {
-        cancelAnimationFrame(frameId);
-        frameId = 0;
-      }
+      uniforms.uTime.value = now * 0.001;
+      uniforms.uScroll.value = scrollRatio;
+      uniforms.uPointer.value.x += (pointer.x - uniforms.uPointer.value.x) * 0.055;
+      uniforms.uPointer.value.y += (pointer.y - uniforms.uPointer.value.y) * 0.055;
+      mesh.rotation.y += ((pointer.x / 5.5) * 0.018 - mesh.rotation.y) * 0.025;
+      mesh.rotation.x += ((-pointer.y / 6.2) * 0.012 - mesh.rotation.x) * 0.025;
+      renderer.render({ scene, camera });
     };
 
-    window.addEventListener('scroll', () => {
-      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      scrollRatio = Math.min(1, Math.max(0, window.scrollY / range));
-    }, { passive: true });
-    window.addEventListener('pointermove', (event) => {
-      if (event.pointerType === 'touch') return;
-      pointer.set(event.clientX / Math.max(1, window.innerWidth), 1 - event.clientY / Math.max(1, window.innerHeight));
-    }, { passive: true });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !frameId) frameId = requestAnimationFrame(renderFrame);
-    });
-    frameId = requestAnimationFrame(renderFrame);
+    if (reducedMotion) {
+      uniforms.uTime.value = 0;
+      renderer.render({ scene, camera });
+    } else {
+      frame = requestAnimationFrame(renderFrame);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        } else if (!document.hidden && !frame) {
+          frame = requestAnimationFrame(renderFrame);
+        }
+      });
+    }
+
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      fallback(new Error('WebGL context lost'));
+    }, false);
   } catch (error) {
-    stage.classList.add('scene-fallback');
-    canvas.hidden = true;
-    console.warn('HORUS shader scene fallback:', error);
+    fallback(error);
   }
 })();
