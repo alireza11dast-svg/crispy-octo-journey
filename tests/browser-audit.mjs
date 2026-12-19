@@ -38,6 +38,22 @@ try {
       const stage = document.querySelector('#horus-scene-stage');
       return !stage || stage.dataset.renderState !== 'loading';
     }, { timeout: 15000 }).catch(() => {});
+    // Load the portfolio identity assets intentionally so the audit checks the images, not merely their HTML references.
+    await page.locator('#work').scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      document.querySelectorAll('.media-logo,[data-channel-avatar]').forEach(image => { image.loading = 'eager'; });
+    });
+    const mediaAssetsLoaded = await page.waitForFunction(() => {
+      const logos = Array.from(document.querySelectorAll('.media-logo'));
+      const avatar = document.querySelector('[data-channel-avatar]');
+      return logos.length === 14 && logos.every(image => image.complete && image.naturalWidth > 0) &&
+        avatar && avatar.complete && avatar.naturalWidth > 0;
+    }, null, { timeout: 15000 }).then(() => true).catch(() => false);
+    if (!mediaAssetsLoaded) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'One or more media identity marks or the Telegram avatar failed to load.' });
+    }
+
     if (viewport.width <= 850) {
       const menuButton = page.locator('.menu');
       await menuButton.click();
