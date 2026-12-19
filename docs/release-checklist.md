@@ -36,7 +36,7 @@
 - [x] Responsive transparent WebP assets are generated at build time.
 - [x] Latest Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
 - [x] Latest Lighthouse desktop: all categories 100.
-- [x] Latest lab metrics: mobile LCP 1,924 ms / CLS 0.053 / TBT 8 ms; desktop LCP 478 ms / CLS 0.015 / TBT 0 ms.
+- [x] Latest lab metrics: mobile LCP 1,919 ms / CLS 0.053 / TBT 5 ms / FCP 1,632 ms; desktop LCP 470 ms / CLS 0.015 / TBT 0 ms.
 - [ ] Network dependency-tree insight remains a non-blocking Lighthouse diagnostic for future optimization.
 
 ## 5. SEO and social metadata
@@ -48,8 +48,8 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest workflow run #252 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50509277464
-- [x] Browser screenshots and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50509277464/artifacts/17318267705
+- [x] Latest workflow run #254 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779
+- [x] Browser screenshots and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779/artifacts/17324258391
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
