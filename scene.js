@@ -15,7 +15,7 @@
 
   try {
     const ogl = await import('https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js');
-    const { Renderer, Camera, Transform, Geometry, Program, Mesh } = ogl;
+    const { Renderer, Camera, Transform, Geometry, Program, Mesh, Vec2 } = ogl;
 
     const renderer = new Renderer({
       canvas,
@@ -214,8 +214,8 @@
     const uniforms = {
       uTime: { value: 0 },
       uScroll: { value: 0 },
-      uPointer: { value: { x: 0, y: 0 } },
-      uResolution: { value: { x: 1, y: 1 } }
+      uPointer: { value: new Vec2(0, 0) },
+      uResolution: { value: new Vec2(1, 1) }
     };
     const program = new Program(gl, { vertex: vertexShader, fragment: fragmentShader, uniforms });
     const mesh = new Mesh(gl, { geometry, program });
@@ -226,8 +226,8 @@
       const height = Math.max(1, window.innerHeight);
       renderer.setSize(width, height);
       camera.perspective({ aspect: width / height, fov: coarsePointer ? 44 : 38, near: 0.1, far: 80 });
-      uniforms.uResolution.value.x = renderer.width;
-      uniforms.uResolution.value.y = renderer.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.15 : 1.65);
+      uniforms.uResolution.value.set(width * dpr, height * dpr);
       if (reducedMotion) renderer.render({ scene, camera });
     };
     resize();
@@ -260,8 +260,9 @@
       lastFrame = now;
       uniforms.uTime.value = now * 0.001;
       uniforms.uScroll.value = scrollRatio;
-      uniforms.uPointer.value.x += (pointer.x - uniforms.uPointer.value.x) * 0.055;
-      uniforms.uPointer.value.y += (pointer.y - uniforms.uPointer.value.y) * 0.055;
+      const pointerX = uniforms.uPointer.value.x + (pointer.x - uniforms.uPointer.value.x) * 0.055;
+      const pointerY = uniforms.uPointer.value.y + (pointer.y - uniforms.uPointer.value.y) * 0.055;
+      uniforms.uPointer.value.set(pointerX, pointerY);
       mesh.rotation.y += ((pointer.x / 5.5) * 0.018 - mesh.rotation.y) * 0.025;
       mesh.rotation.x += ((-pointer.y / 6.2) * 0.012 - mesh.rotation.x) * 0.025;
       renderer.render({ scene, camera });
