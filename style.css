@@ -412,3 +412,119 @@ a:focus-visible,button:focus-visible{outline:2px solid #a9d2cf;outline-offset:4p
  .founder-slide:not(.is-active){display:none}
  .founder-slide.is-active{display:grid}
 }
+
+
+/* Pop-out portrait portal: the circular metal halo sits behind the real transparent subject. */
+.portrait-stage{perspective:1500px;transform-style:preserve-3d;overflow:hidden}
+.portrait-portal{position:absolute;inset:0;z-index:0;display:grid;place-items:start center;pointer-events:none;transform-style:preserve-3d}
+.portrait-portal:before{
+ content:"";position:absolute;top:11%;left:50%;width:82%;aspect-ratio:1;border-radius:50%;
+ transform:translateX(-50%) translateZ(-48px);
+ background:radial-gradient(circle,rgba(115,183,178,.12),rgba(196,125,93,.055) 44%,transparent 69%);
+ filter:blur(19px);
+}
+.portal-ring{position:absolute;display:block;left:50%;top:14%;border-radius:50%;pointer-events:none;transform-style:preserve-3d}
+.portal-ring-main{
+ width:77%;aspect-ratio:1;
+ border:2px solid transparent;
+ background:linear-gradient(145deg,rgba(9,17,21,.03),rgba(9,17,21,.03)) padding-box,
+ conic-gradient(from 6deg,rgba(169,210,207,.12),rgba(196,125,93,.95),rgba(230,232,218,.75),rgba(87,179,174,.88),rgba(18,42,45,.2),rgba(196,125,93,.78),rgba(169,210,207,.12)) border-box;
+ box-shadow:0 0 18px rgba(114,193,188,.16),0 0 48px rgba(196,125,93,.12),inset 0 0 24px rgba(169,210,207,.09);
+ transform:translateX(-50%) rotateX(61deg) rotateZ(-22deg) translateZ(-56px);
+ animation:portal-ring-turn 38s linear infinite;
+}
+.portal-ring-main:before{
+ content:"";position:absolute;inset:7px;border:1px solid rgba(226,231,218,.24);border-radius:50%;
+ box-shadow:inset 0 0 15px rgba(169,210,207,.08),0 0 11px rgba(196,125,93,.12);
+}
+.portal-ring-main:after{
+ content:"";position:absolute;inset:-8px;border:1px solid rgba(196,125,93,.22);border-radius:50%;
+ filter:blur(.5px);
+}
+.portal-ring-inner{
+ top:20%;width:65%;aspect-ratio:1;border:1px solid rgba(169,210,207,.52);
+ box-shadow:0 0 10px rgba(169,210,207,.26),inset 0 0 17px rgba(169,210,207,.08);
+ transform:translateX(-50%) rotateX(67deg) rotateZ(42deg) translateZ(-44px);
+ animation:portal-inner-turn 29s linear infinite reverse;
+}
+.portal-ring-orbit{
+ top:16%;width:86%;height:66%;border:1px solid rgba(196,125,93,.36);
+ box-shadow:0 0 24px rgba(196,125,93,.1);
+ transform:translateX(-50%) rotateX(69deg) rotateY(-11deg) rotateZ(7deg) translateZ(-65px);
+}
+.portal-ring-light{
+ position:absolute;top:20%;left:50%;width:62%;height:44%;border-radius:50%;
+ transform:translateX(-50%) translateZ(-28px);
+ background:radial-gradient(ellipse,rgba(196,125,93,.18),rgba(100,185,180,.12) 42%,transparent 73%);
+ filter:blur(27px);
+}
+@keyframes portal-ring-turn{
+ from{transform:translateX(-50%) rotateX(61deg) rotateZ(-22deg) translateZ(-56px)}
+ to{transform:translateX(-50%) rotateX(61deg) rotateZ(338deg) translateZ(-56px)}
+}
+@keyframes portal-inner-turn{
+ from{transform:translateX(-50%) rotateX(67deg) rotateZ(42deg) translateZ(-44px)}
+ to{transform:translateX(-50%) rotateX(67deg) rotateZ(402deg) translateZ(-44px)}
+}
+.founder-slide{z-index:2;transform:translate3d(5%,0,-55px) rotateY(-8deg) scale(.965);transform-style:preserve-3d}
+.founder-slide.is-active{transform:translate3d(0,0,0) rotateY(0) scale(1)}
+.founder-slide img{
+ transform:translate3d(var(--subject-x,0px),var(--subject-y,0px),62px) scale(1.035);
+ transform-origin:center 52%;
+ filter:drop-shadow(0 28px 25px rgba(0,0,0,.52)) drop-shadow(0 0 15px rgba(125,194,188,.15)) drop-shadow(0 0 2px rgba(228,236,227,.12));
+ transition:transform .65s var(--ease-out),filter .65s ease;
+}
+.founder-slide.is-active img{transform:translate3d(var(--subject-x,0px),var(--subject-y,0px),78px) scale(1.055)}
+.founder-slide-archive img{padding-left:24px;padding-right:24px;transform:translate3d(var(--subject-x,0px),var(--subject-y,0px),70px) scale(1.02)}
+.portrait-stage-glow{
+ background:
+ radial-gradient(ellipse at var(--portrait-pointer-x,50%) var(--portrait-pointer-y,40%),rgba(190,226,218,.17),transparent 42%),
+ radial-gradient(ellipse at 50% 28%,rgba(196,125,93,.10),transparent 52%),
+ linear-gradient(180deg,rgba(5,10,14,.08),transparent 24%,transparent 72%,rgba(5,10,14,.46));
+}
+.portrait-stage-sheen{mix-blend-mode:screen;opacity:.72}
+.portrait-portal-front{
+ position:absolute;z-index:4;left:9%;bottom:12%;width:82%;height:36%;
+ border:1px solid transparent;border-bottom-color:rgba(207,227,218,.62);
+ border-radius:0 0 50% 50%;
+ transform:perspective(900px) rotateX(65deg) translateZ(105px);
+ box-shadow:0 15px 20px -17px rgba(196,125,93,.8);
+ pointer-events:none;opacity:.78;
+}
+.portrait-portal-front:after{
+ content:"";position:absolute;left:17%;right:17%;bottom:-2px;height:2px;
+ background:linear-gradient(90deg,transparent,rgba(196,125,93,.68),rgba(198,228,220,.75),transparent);
+ filter:blur(2px);
+}
+.founder-portrait-frame{
+ transform:perspective(1500px) rotateX(var(--frame-tilt-y,0deg)) rotateY(var(--frame-tilt,0deg)) translateY(var(--parallax-offset,0px));
+ transform-style:preserve-3d;
+ will-change:transform;
+}
+.founder-gallery-shell{--portrait-pointer-x:50%;--portrait-pointer-y:40%;--subject-x:0px;--subject-y:0px}
+.portrait-stage-top,.portrait-stage-footer,.portrait-frame-inner{transform:translateZ(112px)}
+.portrait-stage-controls{filter:drop-shadow(0 6px 12px rgba(0,0,0,.32))}
+.portrait-tab{min-width:36px;height:36px}
+.portrait-tab.is-active{transform:translateZ(12px) scale(1.06)}
+@media(max-width:850px){
+ .portal-ring-main{width:80%;top:13%;animation-duration:52s}
+ .portal-ring-inner{width:68%;top:19%;animation-duration:46s}
+ .portal-ring-orbit{width:88%;top:16%}
+ .founder-slide img{transform:translate3d(0,0,28px) scale(1.025);filter:drop-shadow(0 22px 22px rgba(0,0,0,.48)) drop-shadow(0 0 10px rgba(125,194,188,.12))}
+ .founder-slide.is-active img{transform:translate3d(0,0,36px) scale(1.04)}
+ .portrait-portal-front{transform:perspective(900px) rotateX(65deg) translateZ(45px)}
+}
+@media(max-width:600px){
+ .portal-ring-main{top:12%;width:82%;border-width:1.5px}
+ .portal-ring-inner{top:18%;width:70%}
+ .portal-ring-orbit{top:15%;width:91%;height:68%}
+ .portrait-portal-front{bottom:11%;left:5%;width:90%;height:32%;opacity:.55}
+ .founder-slide img{padding:36px 5px 54px}
+ .founder-slide-archive img{padding:30px 17px 54px}
+ .portrait-stage-top,.portrait-stage-footer,.portrait-frame-inner{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .portal-ring-main,.portal-ring-inner{animation:none!important}
+ .founder-slide img,.founder-slide.is-active img{transform:none!important}
+ .portrait-portal-front{transform:none}
+}
