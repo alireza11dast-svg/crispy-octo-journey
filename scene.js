@@ -356,10 +356,14 @@
       const viewWidth = viewHeight * (width / height);
       const worldPerPixel = viewWidth / width;
       const centerX = rect.left + rect.width * 0.5;
-      const centerY = rect.top + rect.height * 0.49;
+      const compact = width <= 600;
+      const tablet = width <= 850;
+      const sizeRatio = compact ? 0.82 : tablet ? 0.80 : 0.77;
+      const centerRatio = compact ? 0.424 : tablet ? 0.435 : 0.433;
+      const centerY = rect.top + rect.height * centerRatio;
       portalMesh.position.x = ((centerX / width) - 0.5) * viewWidth;
       portalMesh.position.y = (0.5 - (centerY / height)) * viewHeight;
-      const diameter = Math.max(0, rect.width * 0.94) * worldPerPixel;
+      const diameter = Math.max(0, rect.width * sizeRatio) * worldPerPixel;
       const scale = diameter * 0.5;
       portalMesh.scale.set(scale, scale, scale);
       portalMesh.rotation.x = 0.22;
