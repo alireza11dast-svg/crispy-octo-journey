@@ -72,6 +72,7 @@
     soundToggle.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+      soundToggle.dataset.state = soundEnabled ? 'on' : 'off';
       soundToggle.setAttribute('aria-label', soundEnabled ? 'خاموش کردن صدای تعامل‌ها' : 'فعال کردن صدای تعامل‌ها');
       soundToggle.title = soundEnabled ? 'صدای تعامل‌ها روشن است' : 'صدای تعامل‌ها خاموش است';
       const label = soundToggle.querySelector('.sound-toggle-label');
