@@ -57,6 +57,12 @@ assert.doesNotMatch(script, /gallery-card/, 'old portrait gallery behavior is re
 
 assert.match(scene, /ogl@1\.0\.11/, 'OGL version is pinned');
 assert.match(scene, /new Geometry/, 'surface uses real indexed 3D geometry');
+assert.match(scene, /makeTorusGeometry/, 'portrait halo uses a real 3D torus mesh');
+assert.match(scene, /portalMesh\.scale\.set/, '3D halo follows the portrait frame dimensions');
+assert.match(scene, /portalMesh\.position\.x/, '3D halo follows the portrait frame horizontal position');
+assert.match(scene, /portalUniforms\.uOpacity/, '3D halo fades with founder frame visibility');
+assert.match(scene, /portalMesh\.rotation\.z/, '3D halo has subtle independent motion');
+assert.match(scene, /updatePortraitPortal\(\)/, '3D halo updates on scroll and resize');
 assert.match(scene, /new Camera/, '3D scene uses perspective camera');
 assert.match(scene, /surfaceHeight/, 'surface vertices are displaced by a procedural height field');
 assert.match(scene, /webglcontextlost/, 'WebGL context loss is handled');
