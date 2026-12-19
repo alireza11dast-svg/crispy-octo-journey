@@ -145,7 +145,7 @@ body{background:#081211!important}
 }
 .scene-layer:after{
   animation:none!important;
-  transform:translate3d(var(--horus-inverse-shift-x,0px),calc(var(--horus-scroll-shift,0px)*-.18),0);
+  transform:translate3d(var(--horus-inverse-shift-x,0px),var(--horus-scroll-shift,0px),0);
   background-image:
     url("assets/horus-mark.svg"),
     repeating-linear-gradient(0deg,transparent 0 63px,rgba(191,211,194,.022) 64px,transparent 65px),
