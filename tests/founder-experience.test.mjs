@@ -113,8 +113,8 @@ assert.ok(browserAudit.includes('cornerOpaqueRatio'), 'browser audit checks corn
 assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
 
 assert.ok(script.includes("portraitGallery.style.setProperty('--gallery-shift-x'"), 'scroll-linked founder frame movement uses CSS variables');
-assert.ok(style.includes('var(--gallery-shift-x,0px)'), 'founder frame consumes horizontal scroll movement');
-assert.ok(style.includes('var(--gallery-scroll,0deg)'), 'founder frame consumes scroll-linked tilt');
+assert.ok(css.includes('var(--gallery-shift-x,0px)'), 'founder frame consumes horizontal scroll movement');
+assert.ok(css.includes('var(--gallery-scroll,0deg)'), 'founder frame consumes scroll-linked tilt');
 assert.ok(browserAudit.includes('for (let chapterIndex = 1; chapterIndex <= 3; chapterIndex++)'), 'browser audit verifies narrative chapter portrait synchronization');
 assert.ok(script.includes('const focusFallback = window.setTimeout'), 'mobile destination focus has a reliable fallback');
 assert.ok(scene.includes("const availableContext = canvas.getContext('webgl2'"), 'WebGL is preflighted before OGL renderer construction');
