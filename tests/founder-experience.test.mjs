@@ -82,7 +82,6 @@ assert.match(scene, /horus-scene-status/, 'renderer status is announced to assis
 
 console.log('HORUS unified founder experience: all integration, interaction, asset, audio, and 3D checks passed.');
 
-const layout = readFileSync('layout-polish.css', 'utf8');
 assert.ok(layout.includes('scale(1) !important'), 'portrait image is not enlarged beyond the frame bounds');
 assert.ok(layout.includes('unicode-bidi:isolate'), 'portrait counter is isolated from surrounding RTL text');
 
