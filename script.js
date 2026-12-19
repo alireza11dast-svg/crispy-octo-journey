@@ -412,66 +412,45 @@
     requestScrollEffects();
   }
 
+  // Precision cursor: one ring + one dot, no particle trail or perpetual animation loop.
   const cursor = document.getElementById('physics-cursor');
   if (cursor && !coarsePointer && !reducedMotion) {
     const ring = cursor.querySelector('.cursor-ring');
     const core = cursor.querySelector('.cursor-core');
-    const trail = Array.from({ length: 7 }, (_, index) => {
-      const node = document.createElement('span');
-      node.className = 'cursor-trail';
-      node.style.opacity = String(0.42 - index * 0.045);
-      node.style.width = (8 - index * 0.55) + 'px';
-      node.style.height = (8 - index * 0.55) + 'px';
-      cursor.appendChild(node);
-      return { element: node, x: -100, y: -100 };
-    });
-    const target = { x: -100, y: -100 };
-    const head = { x: -100, y: -100 };
-    let cursorRaf = 0;
     let active = false;
     const move = (event) => {
-      if (event.pointerType !== 'mouse') return;
-      target.x = event.clientX;
-      target.y = event.clientY;
+      if (event.pointerType === 'touch') return;
+      const x = event.clientX;
+      const y = event.clientY;
       if (!active) {
-        head.x = target.x;
-        head.y = target.y;
-        trail.forEach((point) => { point.x = target.x; point.y = target.y; });
         document.body.classList.add('has-physics-cursor');
+        cursor.classList.add('is-active');
         active = true;
       }
-      if (!cursorRaf) cursorRaf = requestAnimationFrame(drawCursor);
-    };
-    const drawCursor = () => {
-      head.x += (target.x - head.x) * 0.34;
-      head.y += (target.y - head.y) * 0.34;
-      ring.style.transform = 'translate3d(' + head.x + 'px,' + head.y + 'px,0) translate3d(-50%,-50%,0)';
-      core.style.transform = 'translate3d(' + target.x + 'px,' + target.y + 'px,0) translate3d(-50%,-50%,0)';
-      let previous = head;
-      trail.forEach((point, index) => {
-        const ease = 0.33 - index * 0.023;
-        point.x += (previous.x - point.x) * ease;
-        point.y += (previous.y - point.y) * ease;
-        point.element.style.transform = 'translate3d(' + point.x + 'px,' + point.y + 'px,0) translate3d(-50%,-50%,0)';
-        previous = point;
-      });
-      if (Math.abs(target.x - head.x) + Math.abs(target.y - head.y) > 0.2) {
-        cursorRaf = requestAnimationFrame(drawCursor);
-      } else {
-        cursorRaf = 0;
-      }
+      const position = 'translate3d(' + x + 'px,' + y + 'px,0) translate3d(-50%,-50%,0)';
+      if (ring) ring.style.transform = position;
+      if (core) core.style.transform = position;
     };
     document.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerdown', () => cursor.classList.add('is-down'));
     document.addEventListener('pointerup', () => cursor.classList.remove('is-down'));
     document.addEventListener('pointerover', (event) => {
       if (event.target.closest('a,button,input,textarea,select,[role="button"]')) cursor.classList.add('is-link');
-    });
+    }, { passive: true });
     document.addEventListener('pointerout', (event) => {
-      if (event.target.closest('a,button,input,textarea,select,[role="button"]')) cursor.classList.remove('is-link');
-    });
+      if (event.target.closest('a,button,input,textarea,select,[role="button"]') &&
+          !event.relatedTarget?.closest?.('a,button,input,textarea,select,[role="button"]')) {
+        cursor.classList.remove('is-link');
+      }
+    }, { passive: true });
     window.addEventListener('blur', () => {
       document.body.classList.remove('has-physics-cursor');
+      cursor.classList.remove('is-active', 'is-link', 'is-down');
+      active = false;
+    });
+    document.documentElement.addEventListener('mouseleave', () => {
+      document.body.classList.remove('has-physics-cursor');
+      cursor.classList.remove('is-active', 'is-link', 'is-down');
       active = false;
     });
   }
