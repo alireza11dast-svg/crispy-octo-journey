@@ -1055,3 +1055,33 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
   .scene-layer canvas{filter:brightness(1.22) saturate(1.15)!important}
   .founder-visual{position:relative!important;top:auto!important}
 }
+
+
+/* HORUS visual correction v3: make the real WebGL atmosphere visible, not merely running. */
+.scene-layer{
+  background:
+    radial-gradient(ellipse 58% 46% at 18% 22%,rgba(24,104,116,.38) 0%,rgba(24,104,116,.12) 38%,transparent 72%),
+    radial-gradient(ellipse 48% 58% at 82% 72%,rgba(153,76,51,.30) 0%,rgba(153,76,51,.09) 42%,transparent 76%),
+    radial-gradient(ellipse 70% 60% at 52% 48%,rgba(40,70,78,.22),transparent 72%),
+    #080e16!important;
+}
+.scene-layer canvas{
+  opacity:.96!important;
+  mix-blend-mode:screen;
+  filter:brightness(2.35) saturate(1.72) contrast(1.24)!important;
+}
+.scene-vignette{
+  opacity:.18!important;
+  background:
+    linear-gradient(90deg,rgba(8,14,22,.02),rgba(8,14,22,.04) 52%,rgba(8,14,22,.10)),
+    linear-gradient(180deg,rgba(8,14,22,.04),transparent 26%,rgba(8,14,22,.06))!important;
+}
+@media(max-width:850px){
+  .scene-layer canvas{
+    opacity:.90!important;
+    filter:brightness(2.0) saturate(1.48) contrast(1.18)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-layer canvas{filter:brightness(1.85) saturate(1.35) contrast(1.12)!important}
+}
