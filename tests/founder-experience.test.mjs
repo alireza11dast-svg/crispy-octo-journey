@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
 const css = readFileSync('style.css', 'utf8');
+const layout = readFileSync('layout-polish.css', 'utf8');
 const script = readFileSync('script.js', 'utf8');
 const scene = readFileSync('scene.js', 'utf8');
 const optimizer = readFileSync('scripts/optimize-portraits.py', 'utf8');
@@ -155,7 +156,7 @@ assert.match(html, /https:\/\/t\.me\/hrus_ad/, 'owner-supplied Telegram channel 
 assert.match(html, /<picture class="founder-picture">/g, 'founder portraits use responsive picture elements');
 assert.equal((html.match(/<picture class="founder-picture">/g) || []).length, 4, 'four portrait picture wrappers exist');
 assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 4, 'all four responsive WebP source sets are wired');
-assert.match(css, /\.founder-picture\s*\{/, 'responsive picture layout is styled');
+assert.match(layout, /\.founder-picture\s*\{/, 'responsive picture layout is styled in the release override sheet');
 
 assert.match(html, /og:image" content="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\/assets\/optimized\/horus-founder-card\.png"/, 'Open Graph image points to a generated 1200x630 social card');
 assert.match(html, /twitter:card" content="summary_large_image"/, 'social cards use a large image preview');
