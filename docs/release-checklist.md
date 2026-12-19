@@ -7,6 +7,7 @@
 - [ ] All 14 portfolio Telegram posts remain unique and their trigger/target pairs match.
 - [ ] Every media card has a relevant project identity mark.
 - [ ] Public Telegram channel profile picture loads with a local fallback.
+- [ ] Administrator personal account is a separate contact link, never used as the channel avatar.
 - [ ] Every local asset and in-page anchor resolves.
 - [ ] No unfinished project is described as completed.
 - [ ] Portfolio card marks distinguish source-provided logos from HORUS-designed project identifiers.
@@ -32,6 +33,7 @@
 ## 4. Accessibility
 - [ ] axe reports no critical or serious WCAG 2.2 A/AA violations at all audited viewport sizes.
 - [ ] All visible button labels are included in accessible names.
+- [ ] The public Telegram channel link and administrator account link have distinct, accurate labels.
 - [ ] Reduced-motion preference is respected.
 - [ ] The WebGL canvas is decorative and does not intercept pointer events.
 - [ ] A CSS fallback is provided if WebGL is unavailable.
