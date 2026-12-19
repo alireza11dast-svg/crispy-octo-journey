@@ -1,71 +1,58 @@
-# HORUS Founder Page — Preview Release Checklist
+# HORUS Founder Page — Release Checklist
 
-## 1. Structure and content
-- [ ] Exactly one founder portrait gallery exists in the founder section.
-- [ ] The retired “چند قاب، یک مسیر” section and the separate liquid-metal lab page are absent from the published HTML.
-- [ ] Three supplied founder photos and one approved archive portrait are used.
-- [ ] All 14 portfolio Telegram posts remain unique and their trigger/target pairs match.
-- [ ] Every media card has a relevant project identity mark.
-- [ ] Public Telegram channel profile picture loads with a local fallback.
-- [ ] Administrator personal account is a separate contact link, never used as the channel avatar.
-- [ ] Every local asset and in-page anchor resolves.
-- [ ] No unfinished project is described as completed.
-- [ ] Portfolio card marks distinguish source-provided logos from HORUS-designed project identifiers.
+## 1. Content and assets
 
-## 2. Layout and responsive behavior
-- [ ] No horizontal document overflow at 1440, 1024, 768, 390, or 320 CSS pixels.
-- [ ] Founder layout uses two columns on desktop and a single column on tablet/mobile.
-- [ ] Founder navigation lands below the sticky header.
-- [ ] Portrait frame is not clipped by sticky positioning or viewport height.
-- [ ] Portrait controls stay outside the image and remain reachable.
-- [ ] Portfolio index and cards remain in document flow without clipping.
-- [ ] Buttons have visible focus, sufficient target size, and touch-safe spacing.
+- [x] One founder portrait gallery in the biography section.
+- [x] Retired duplicate portrait/visual experiment sections excluded from the current release.
+- [x] Three supplied founder photos and one archived portrait included.
+- [x] Original portrait source pixels retained; transparent responsive WebP derivatives generated at build time.
+- [x] 14 public Telegram media posts are click-to-load and retain source links.
+- [x] Public channel identity and administrator/contact account are kept separate.
+- [x] Project statuses remain visible; unfinished work is not represented as completed.
+- [ ] Owner-supplied project-specific PNG logos still need to be added and mapped. Existing marks are not falsely presented as supplied logos.
 
-## 3. Interaction
-- [ ] Navigation links resolve to the intended sections.
-- [ ] Mobile disclosure navigation opens, closes after selection, and returns focus on Escape.
-- [ ] Portrait buttons/tabs, previous/next, RTL keyboard arrows, Home/End, and touch swipe work.
-- [ ] All four source images load at their original aspect ratio.
-- [ ] Sound is off by default and the accessible name reflects the visible state.
-- [ ] Telegram embeds load only after an explicit request.
-- [ ] No runtime errors are reported in browser tests.
+## 2. Responsive layout and interaction
 
-## 4. Accessibility
-- [ ] axe reports no critical or serious WCAG 2.2 A/AA violations at all audited viewport sizes.
-- [ ] All visible button labels are included in accessible names.
-- [ ] The public Telegram channel link and administrator account link have distinct, accurate labels.
-- [ ] Reduced-motion preference is respected.
-- [ ] The WebGL canvas is decorative and does not intercept pointer events.
-- [ ] A CSS fallback is provided if WebGL is unavailable.
-- [ ] Manual keyboard and screen-reader review is performed before production.
+- [x] Automated browser audit at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
+- [x] No horizontal overflow at all five tested viewports.
+- [x] Founder navigation, portrait controls, RTL keyboard navigation, Home/End, touch swipe, and scroll-linked mini portrait covered by the browser audit.
+- [x] Optional sound is off by default.
+- [x] Telegram embeds load only after explicit visitor action.
+- [x] No page JavaScript errors in the latest browser audit.
+- [x] Custom cursor has two elements, no trail nodes, and alignment within 2 CSS px on audited desktop viewports.
 
-## 5. Performance and stability
-- [ ] Lighthouse mobile and desktop reports are generated.
-- [ ] Review LCP, CLS, TBT, image transfer size, and main-thread work.
-- [ ] OGL version is pinned and dynamically imported.
-- [ ] Coarse-pointer devices use lower render density and lower frame rate.
-- [ ] Portrait images retain their correct dimensions and alpha channel.
-- [ ] No unnecessary duplicate image/gallery assets are loaded.
+## 3. Accessibility
 
-## 6. Release boundaries
-- [ ] Preview workflow succeeds on the latest commit.
-- [ ] Browser screenshots and Lighthouse JSON reports are attached as workflow artifacts.
-- [ ] `main` remains unchanged until separately approved.
-- [ ] `hrus.ir` remains unchanged until separately approved.
+- [x] axe reported zero violations at all five audited viewport sizes.
+- [x] Reduced-motion and coarse-pointer behavior are implemented.
+- [ ] Manual screen-reader review remains a human acceptance check before production promotion.
 
+## 4. Background and performance
 
-## Editorial redesign v2
-- [ ] Review Estedad typography at desktop and mobile widths.
-- [ ] Confirm larger body text and headings remain readable without clipping.
-- [ ] Confirm the service descriptions reveal on hover/focus and remain visible on touch layouts.
-- [ ] Confirm the two-column selected-media grid collapses cleanly on mobile.
-- [ ] Review the biography's visual density and content hierarchy before production integration.
+- [x] The previous WebGL/liquid-metal experiment is retired.
+- [x] Current backdrop uses a single Canvas 2D draw on load/resize with a reusable 192×192 grain tile; no continuous animation loop or pointer/scroll-driven background effect.
+- [x] CSS fallback is provided if Canvas 2D context creation fails.
+- [x] Hero portrait uses responsive `srcset`/`sizes`.
+- [x] Responsive transparent WebP assets are generated at build time.
+- [x] Latest Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
+- [x] Latest Lighthouse desktop: all categories 100.
+- [x] Latest lab metrics: mobile LCP 1,924 ms / CLS 0.053 / TBT 8 ms; desktop LCP 478 ms / CLS 0.015 / TBT 0 ms.
+- [ ] Network dependency-tree insight remains a non-blocking Lighthouse diagnostic for future optimization.
 
-## 7. Search and social metadata
-- [ ] The current preview's canonical URL, Open Graph URL, Twitter metadata, and Person/Organization schema URLs all identify the GitHub Pages preview.
-- [ ] `robots.txt` permits crawling and references the matching sitemap.
-- [ ] `sitemap.xml` contains the current canonical preview URL.
+## 5. SEO and social metadata
+
+- [x] Preview canonical, Open Graph, Twitter, Person/Organization structured-data URLs, and sitemap identify the GitHub Pages preview.
+- [x] `robots.txt` permits crawling and references the preview sitemap.
 - [ ] Before production promotion, update canonical, Open Graph, Twitter, schema IDs/URLs, social image URLs, and sitemap together to the approved production hostname.
-- [ ] Remove the preview URL from the production sitemap after the production URL is verified.
 - [ ] Confirm the preview and production versions do not compete as duplicate canonical pages.
 
+## 6. Release and production boundary
+
+- [x] Latest workflow run #252 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50509277464
+- [x] Browser screenshots and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50509277464/artifacts/17318267705
+- [x] Public GitHub Pages preview is deployed.
+- [x] `main` remains unchanged; preview branch remains isolated.
+- [x] `hrus.ir` production content and DNS have not been changed.
+- [ ] Verify the actual production website source repository or approved deployment route.
+- [ ] If using `bio.hrus.ir`, complete owner-controlled DNS verification, GitHub Pages custom-domain configuration, and HTTPS validation.
+- [ ] Re-run the full QA workflow on the final production hostname.
