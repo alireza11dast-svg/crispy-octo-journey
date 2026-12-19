@@ -143,3 +143,12 @@ assert.ok(script.includes('Math.abs(window.scrollY - manualPortraitLockY) > 90')
 assert.ok(script.includes("chapters.forEach((chapter, index) => chapter.classList.toggle('is-current', index === activeChapterIndex))"), 'only the nearest founder chapter is active at a time');
 assert.ok(script.includes("travel = (activeChapterIndex + chapterProgress) / Math.max(1, chapters.length)"), 'portrait motion follows story chapter progress on short/touch viewports');
 
+
+assert.match(html, /<meta name="robots" content="index,follow/, 'public resume can be indexed');
+assert.match(html, /<link rel="canonical" href="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\//, 'canonical URL is explicit');
+assert.match(html, /application\/ld\+json/, 'Person and Organization structured data exists');
+assert.match(html, /https:\/\/t\.me\/hrus_ad/, 'owner-supplied Telegram channel is used in identity data');
+assert.match(html, /<picture class="founder-picture">/g, 'founder portraits use responsive picture elements');
+assert.equal((html.match(/<picture class="founder-picture">/g) || []).length, 4, 'four portrait picture wrappers exist');
+assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 4, 'all four responsive WebP source sets are wired');
+assert.match(css, /\.founder-picture\s*\{/, 'responsive picture layout is styled');
