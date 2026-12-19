@@ -38,20 +38,19 @@ The `horus-biography-preview` branch deploys to GitHub Pages through `.github/wo
 
 The workflow validates static references and assets, generates responsive transparent WebP portraits, deploys the page, runs Playwright/Chromium at desktop, laptop, tablet, mobile, and narrow-mobile sizes, runs axe accessibility checks, runs mobile and desktop Lighthouse audits, and uploads evidence.
 
-Latest successful run: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50509277464
+Latest successful run: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779
 
-Verified in run #252:
+Verified in run #254:
 - Browser audit passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
 - No horizontal overflow at the five tested viewports.
 - Zero axe violations at the five tested viewports.
 - No page JavaScript errors.
-- Custom cursor alignment within 2 CSS px at desktop viewports; exactly two cursor elements and no trail nodes.
 - Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
 - Lighthouse desktop: all four categories 100.
-- Mobile lab metrics: LCP 1,924 ms, CLS 0.053, TBT 8 ms.
-- Desktop lab metrics: LCP 478 ms, CLS 0.015, TBT 0 ms.
+- Mobile lab metrics: LCP 1,919 ms, CLS 0.053, TBT 5 ms, FCP 1,632 ms.
+- Desktop lab metrics: LCP 470 ms, CLS 0.015, TBT 0 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. The remaining non-blocking diagnostic is the network dependency-tree insight. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50509277464/artifacts/17318267705
+Lighthouse is a lab measurement, not field-user telemetry. The remaining non-blocking diagnostic is the network dependency-tree insight. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779/artifacts/17324258391
 
 ## Local development
 
