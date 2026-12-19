@@ -38,7 +38,21 @@ try {
       const stage = document.querySelector('#horus-scene-stage');
       return !stage || stage.dataset.renderState !== 'loading';
     }, { timeout: 15000 }).catch(() => {});
-    await page.locator('#founder').scrollIntoViewIfNeeded();
+    if (viewport.width <= 850) {
+      const menuButton = page.locator('.menu');
+      await menuButton.click();
+      if (await menuButton.getAttribute('aria-expanded') !== 'true') {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'Mobile navigation did not open.' });
+      }
+      await page.locator('#nav a[href="#founder"]').click();
+      if (await menuButton.getAttribute('aria-expanded') !== 'false') {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'Mobile navigation did not close after selecting a section.' });
+      }
+    } else {
+      await page.locator('.topbar .nav a[href="#founder"]').click();
+    }
     await page.waitForTimeout(500);
 
     const metrics = await page.evaluate(() => {
@@ -58,6 +72,8 @@ try {
       const activeImage = document.querySelector('.founder-slide.is-active img');
       const canvas = document.querySelector('#horus-scene');
       const sceneStage = document.querySelector('#horus-scene-stage');
+      const header = rect(document.querySelector('.topbar'));
+      const founderTop = rect(founder)?.top ?? null;
       const root = document.documentElement;
       const overflowElements = Array.from(document.querySelectorAll('body *')).map(element => {
         const r = element.getBoundingClientRect();
@@ -78,7 +94,7 @@ try {
         clientWidth: root.clientWidth,
         overflowElements,
         horizontalOverflow: root.scrollWidth > root.clientWidth + 1,
-        founder: { columns, rect: rect(founder), visual: visualRect, copy: copyRect, frame: frameRect, overlaps: overlaps(visualRect, copyRect) },
+        founder: { columns, top: founderTop, rect: rect(founder), visual: visualRect, copy: copyRect, frame: frameRect, overlaps: overlaps(visualRect, copyRect) },
         activeImage: { loaded: !!activeImage && activeImage.complete && activeImage.naturalWidth > 0, naturalWidth: activeImage?.naturalWidth || 0 },
         controlsOutsideViewport: controlsOutsideViewport,
         gallery: {
@@ -86,6 +102,7 @@ try {
           activeSlide: document.querySelector('.founder-slide.is-active')?.dataset.portraitSlide ?? null,
           tabCount: document.querySelectorAll('[data-portrait-index]').length
         },
+        header,
         renderer: {
           state: sceneState,
           canvasInDom: !!canvas && canvas.isConnected,
@@ -107,6 +124,11 @@ try {
     if (metrics.founder.overlaps) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Founder portrait and story columns overlap.' });
+    }
+    const headerBottom = metrics.header?.bottom ?? 0;
+    if (metrics.founder.top === null || metrics.founder.top < headerBottom - 2 || metrics.founder.top > headerBottom + 48) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Founder anchor did not land cleanly below the sticky header.', founderTop: metrics.founder.top, headerBottom });
     }
     if (viewport.width > 850 && metrics.founder.columns < 2) {
       failed = true;
@@ -175,6 +197,14 @@ try {
       }
     }
 
+    for (let imageIndex = 0; imageIndex < 4; imageIndex++) {
+      await page.locator('[data-portrait-index="' + imageIndex + '"]').click();
+      await page.waitForFunction((index) => {
+        const image = document.querySelector('[data-portrait-slide="' + index + '"] img');
+        return !!image && image.complete && image.naturalWidth > 0;
+      }, imageIndex, { timeout: 10000 });
+    }
+
     const portraitTab = page.locator('[data-portrait-index="2"]');
     await portraitTab.click();
     let activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
@@ -188,6 +218,23 @@ try {
     if (activeSlide !== '1') {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'RTL keyboard portrait navigation failed.' });
+    }
+
+    if (viewport.width <= 850) {
+      const stage = page.locator('#founder-portrait-stage');
+      await stage.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const startX = rect.left + rect.width * 0.72;
+        const endX = rect.left + rect.width * 0.28;
+        const y = rect.top + rect.height * 0.5;
+        element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: startX, clientY: y, button: 0 }));
+        element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: endX, clientY: y, button: 0 }));
+      });
+      const swipedTo = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
+      if (swipedTo !== '2') {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'Horizontal touch swipe did not advance the portrait gallery.', actual: swipedTo });
+      }
     }
 
     const sound = page.locator('#sound-toggle');
