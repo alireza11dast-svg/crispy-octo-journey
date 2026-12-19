@@ -7,6 +7,7 @@ const layout = readFileSync('layout-polish.css', 'utf8');
 const script = readFileSync('script.js', 'utf8');
 const scene = readFileSync('scene.js', 'utf8');
 const optimizer = readFileSync('scripts/optimize-portraits.py', 'utf8');
+const visualRefinementCss = readFileSync('visual-refinement.css', 'utf8');
 const portraitPresenceCss = readFileSync('portrait-presence.css', 'utf8');
 const portraitPresenceScript = readFileSync('portrait-presence.js', 'utf8');
 
@@ -166,9 +167,16 @@ assert.match(html, /application\/ld\+json/, 'Person and Organization structured 
 assert.match(html, /https:\/\/t\.me\/hrus_ad/, 'owner-supplied Telegram channel is used in identity data');
 assert.match(html, /<picture class="founder-picture">/g, 'founder portraits use responsive picture elements');
 assert.equal((html.match(/<picture class="founder-picture">/g) || []).length, 4, 'four portrait picture wrappers exist');
-assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 4, 'all four responsive WebP source sets are wired');
+assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 5, 'four gallery sources plus persistent mini source are wired');
 assert.match(layout, /\.founder-picture\s*\{/, 'responsive picture layout is styled in the release override sheet');
 
 assert.match(html, /og:image" content="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\/assets\/optimized\/horus-founder-card\.png"/, 'Open Graph image points to a generated 1200x630 social card');
 assert.match(html, /twitter:card" content="summary_large_image"/, 'social cards use a large image preview');
 assert.ok(optimizer.includes('def build_social_card'), 'build pipeline generates a branded social card from the preserved portrait');
+
+assert.ok(html.includes('visual-refinement.css'), 'visual refinement stylesheet is loaded');
+assert.equal((html.match(/class=\"info-disclosure\"/g)||[]).length,6,'six service descriptions are disclosed on demand');
+assert.equal((html.match(/class=\"media-details\"/g)||[]).length,14,'fourteen media descriptions are disclosed on demand');
+assert.equal((html.match(/class=\"project-detail\"/g)||[]).length,10,'ten project descriptions are disclosed on demand');
+assert.ok(visualRefinementCss.includes('--horus-ink:#0B1718'),'new evergreen palette is active');
+assert.ok(visualRefinementCss.includes('font-size:clamp(16px'),'larger body typography is active');
