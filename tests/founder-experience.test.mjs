@@ -96,11 +96,11 @@ const localAnchors = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1
 assert.deepEqual([...new Set(localAnchors.filter(anchor => !allIds.includes(anchor)))], [], 'all in-page anchors resolve');
 
 
-const buttonsWithoutType = [...html.matchAll(/<button\\b([^>]*)>/gi)].filter(match => !/\\btype=/.test(match[1]));
+const buttonsWithoutType = [...html.matchAll(/<button\b([^>]*)>/gi)].filter(match => !/\\btype=/.test(match[1]));
 assert.equal(buttonsWithoutType.length, 0, 'every button declares an explicit type');
-const imagesWithoutAlt = [...html.matchAll(/<img\\b([^>]*)>/gi)].filter(match => !/\\balt=/.test(match[1]));
+const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)].filter(match => !/\\balt=/.test(match[1]));
 assert.equal(imagesWithoutAlt.length, 0, 'every image has meaningful alternative text');
-const externalBlankLinks = [...html.matchAll(/<a\\b([^>]*)>/gi)].map(match => match[1]).filter(attrs => /\\btarget="_blank"/.test(attrs));
+const externalBlankLinks = [...html.matchAll(/<a\b([^>]*)>/gi)].map(match => match[1]).filter(attrs => /\\btarget="_blank"/.test(attrs));
 assert.ok(externalBlankLinks.every(attrs => /\\brel="[^"]*noopener/.test(attrs)), 'external new-window links use rel=noopener');
 assert.match(html, /<html lang="fa" dir="rtl">/, 'document declares Persian language and RTL direction');
 assert.match(html, /name="viewport"/, 'document declares a responsive viewport');
@@ -118,3 +118,11 @@ assert.ok(css.includes('var(--gallery-scroll,0deg)'), 'founder frame consumes sc
 assert.ok(browserAudit.includes('for (let chapterIndex = 1; chapterIndex <= 3; chapterIndex++)'), 'browser audit verifies narrative chapter portrait synchronization');
 assert.ok(script.includes('const focusFallback = window.setTimeout'), 'mobile destination focus has a reliable fallback');
 assert.ok(scene.includes("const availableContext = canvas.getContext('webgl2'"), 'WebGL is preflighted before OGL renderer construction');
+
+
+const mediaLogoRefs = [...html.matchAll(/class="media-logo" src="(assets\/media-logos\/[^"]+)"/g)].map(match => match[1]);
+assert.equal(mediaLogoRefs.length, 14, 'all 14 Telegram media cards have one mapped project identity mark');
+for (const asset of new Set(mediaLogoRefs)) assert.ok(existsSync(asset), 'missing portfolio identity artwork: ' + asset);
+assert.match(html, /data-channel-avatar src="https:\/\/cdn4\.telesco\.pe\/file\//, 'Telegram channel strip uses the verified public channel avatar');
+assert.match(html, /data-fallback="assets\/media-logos\/horus-channel-avatar-fallback\.svg"/, 'Telegram channel avatar has a local fallback');
+assert.ok(script.includes("document.querySelectorAll('[data-channel-avatar]')"), 'Telegram channel avatar fallback is wired');
