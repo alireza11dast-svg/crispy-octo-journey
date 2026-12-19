@@ -154,6 +154,11 @@ try {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio logo artwork failed to load.', total: mediaLogos.length, missing: missingMediaLogos });
     }
+    const adminLink = page.locator('.media-admin-link');
+    if (await adminLink.getAttribute('href') !== 'https://t.me/hrus_ad' || !(await adminLink.isVisible())) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Administrator contact link is missing or points to the wrong Telegram account.' });
+    }
     const channelAvatar = await page.locator('[data-channel-avatar]').evaluate(image => ({loaded:image.complete && image.naturalWidth > 0,src:image.getAttribute('src')}));
     if (!channelAvatar.loaded) {
       failed = true;
