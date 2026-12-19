@@ -310,6 +310,18 @@ try {
 
     const galleryMotionValues = [];
     for (let chapterIndex = 1; chapterIndex <= 3; chapterIndex++) {
+      await page.evaluate(() => {
+        const neutral = document.querySelector('#contact');
+        if (neutral) window.scrollTo({ top: neutral.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+      });
+      await page.waitForFunction(() => {
+        const chapters = Array.from(document.querySelectorAll('.story-chapter'));
+        const center = window.innerHeight * 0.5;
+        return chapters.every(chapter => {
+          const rect = chapter.getBoundingClientRect();
+          return rect.bottom < center - 40 || rect.top > center + 40;
+        });
+      }, null, { timeout: 5000 });
       await page.evaluate((index) => {
         const chapter = document.querySelector('.story-chapter[data-chapter="' + String(index).padStart(2, '0') + '"]');
         if (!chapter) throw new Error('Missing founder story chapter ' + index);
