@@ -30,15 +30,12 @@ jobs:
           test -s scene.js
           node --check script.js
           node --check scene.js
-          test -s metal-liquid-preview.html
-          test -s metal-liquid-preview.css
-          test -s metal-liquid-preview.js
-          test -s tests/metal-liquid-preview.test.mjs
-          node --check metal-liquid-preview.js
-          node tests/metal-liquid-preview.test.mjs
+          test -s tests/founder-experience.test.mjs
+          node tests/founder-experience.test.mjs
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
+          from urllib.parse import unquote
 
           class Page(HTMLParser):
               def __init__(self):
@@ -60,15 +57,13 @@ jobs:
           root = Path('.')
           page = Page()
           page.feed((root / 'index.html').read_text(encoding='utf-8'))
-          missing = sorted({ref for ref in page.refs if ref and not (root / ref).is_file()})
+          missing = sorted({ref for ref in page.refs if ref and not (root / unquote(ref)).is_file()})
           broken = sorted({anchor for anchor in page.anchors if anchor and anchor not in page.ids})
           required = [
+              'assets/incoming/Blue Japan Football Jersey Portrait.png',
+              'assets/incoming/Slicked-Back Bearded Man in Green Polo.png',
+              'assets/incoming/Bearded Man Portrait Cutout.png',
               'assets/founder/portrait-mirror.png',
-              'assets/founder/portrait-billiards.png',
-              'assets/founder/portrait-composition-01.png',
-              'assets/founder/portrait-composition-02.png',
-              'assets/founder/portrait-scenes-01.png',
-              'assets/founder/portrait-scenes-02.png',
           ]
           absent = [item for item in required if not (root / item).is_file()]
           if missing or broken or absent:
@@ -79,6 +74,10 @@ jobs:
           print(f'Validated {len(page.refs)} local references and all {len(required)} founder images.')
           html = (root / 'index.html').read_text(encoding='utf-8')
           script = (root / 'script.js').read_text(encoding='utf-8')
+          if 'id="portraits"' in html or 'href="#portraits"' in html or 'چند قاب' in html:
+              raise SystemExit('The duplicate multi-frame portrait section must not exist.')
+          if html.count('data-portrait-gallery') != 1 or html.count('data-portrait-slide=') != 4:
+              raise SystemExit('Expected one unified four-image founder gallery.')
           import re
           post_ids = re.findall(r'data-telegram-post="horus_ads/([0-9]+)"', html)
           embed_targets = re.findall(r'data-embed-target="media-embed-([0-9]+)"', html)
