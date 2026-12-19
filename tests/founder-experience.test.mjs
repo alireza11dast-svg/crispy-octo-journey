@@ -126,3 +126,5 @@ for (const asset of new Set(mediaLogoRefs)) assert.ok(existsSync(asset), 'missin
 assert.match(html, /data-channel-avatar src="https:\/\/cdn4\.telesco\.pe\/file\//, 'Telegram channel strip uses the verified public channel avatar');
 assert.match(html, /data-fallback="assets\/media-logos\/horus-channel-avatar-fallback\.svg"/, 'Telegram channel avatar has a local fallback');
 assert.ok(script.includes("document.querySelectorAll('[data-channel-avatar]')"), 'Telegram channel avatar fallback is wired');
+
+assert.match(html, /aria-label="HORUS 👁 @horus_ads · کانال نمونه‌کارها، مشاهده کانال ↗"/, 'Telegram channel link accessible name includes the full visible label');
