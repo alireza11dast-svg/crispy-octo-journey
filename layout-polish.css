@@ -1172,3 +1172,29 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
   .scene-layer:before,.scene-layer:after{animation:none!important;transform:none!important}
   .scene-layer canvas{opacity:.34!important;filter:brightness(1.24) saturate(1.14)!important}
 }
+
+/* HORUS scene v5: preserve the visible metal surface while restoring hero text contrast. */
+.scene-layer canvas{
+  opacity:.58!important;
+  mix-blend-mode:screen;
+  filter:brightness(1.14) saturate(1.28) contrast(1.06)!important;
+}
+.scene-vignette{
+  opacity:.76!important;
+  background:
+    linear-gradient(90deg,rgba(8,14,22,.22),rgba(8,14,22,.36) 52%,rgba(8,14,22,.46)),
+    linear-gradient(180deg,rgba(8,14,22,.32),rgba(8,14,22,.12) 32%,rgba(8,14,22,.28))!important;
+}
+@media(max-width:850px){
+  .scene-layer canvas{
+    opacity:.56!important;
+    filter:brightness(1.12) saturate(1.22) contrast(1.04)!important;
+  }
+  .scene-vignette{opacity:.68!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-layer canvas{
+    opacity:.30!important;
+    filter:brightness(1.12) saturate(1.12) contrast(1.02)!important;
+  }
+}
