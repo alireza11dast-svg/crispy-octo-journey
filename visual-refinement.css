@@ -164,3 +164,55 @@ body{background:#081211!important}
 @media(prefers-reduced-motion:reduce){
   .scene-layer:before,.scene-layer:after{animation:none!important}
 }
+
+
+/* Performance pass: fixed texture and a precision, low-cost pointer. */
+.scene-layer:before{
+  transform:none!important;
+  background:
+    radial-gradient(ellipse 42% 34% at 50% 38%,rgba(163,205,177,.075),transparent 76%),
+    radial-gradient(ellipse 48% 42% at 22% 30%,rgba(29,102,79,.12),transparent 74%)!important;
+}
+.scene-layer:after{transform:none!important}
+.physics-cursor{
+  will-change:opacity;
+  contain:layout style;
+}
+.physics-cursor .cursor-ring,
+.physics-cursor .cursor-core{
+  will-change:transform;
+  transition:width .18s ease,height .18s ease,border-color .18s ease,background .18s ease,opacity .18s ease!important;
+}
+.physics-cursor .cursor-ring{width:34px;height:34px;border-color:rgba(154,219,196,.82);box-shadow:0 0 18px rgba(154,219,196,.08)}
+.physics-cursor .cursor-core{width:5px;height:5px;background:var(--horus-amber);box-shadow:0 0 10px rgba(231,180,123,.48)}
+.physics-cursor.is-link .cursor-ring{width:46px;height:46px;border-color:var(--horus-jade);background:rgba(154,219,196,.055)}
+.physics-cursor.is-down .cursor-ring{width:26px;height:26px;background:rgba(231,180,123,.12)}
+@media(prefers-reduced-motion:reduce),(pointer:coarse),(hover:none){
+  .physics-cursor{display:none!important}
+}
+
+/* Avoid a monotonous row of identical logo plates; each card gets its own crop and light field. */
+.portfolio-main .media-grid>.media-card:nth-child(4n+1) .media-art{
+  min-height:188px;background:radial-gradient(ellipse at 24% 28%,rgba(154,219,196,.18),transparent 42%),linear-gradient(125deg,#183a34,#0d1d1b 74%)!important
+}
+.portfolio-main .media-grid>.media-card:nth-child(4n+2) .media-art{
+  min-height:164px;background:radial-gradient(ellipse at 78% 24%,rgba(231,180,123,.18),transparent 42%),linear-gradient(145deg,#2c2922,#101b19 78%)!important
+}
+.portfolio-main .media-grid>.media-card:nth-child(4n+3) .media-art{
+  min-height:202px;background:radial-gradient(ellipse at 52% 72%,rgba(104,157,145,.18),transparent 48%),linear-gradient(135deg,#142c2b,#0b1718 78%)!important
+}
+.portfolio-main .media-grid>.media-card:nth-child(4n) .media-art{
+  min-height:176px;background:radial-gradient(ellipse at 68% 32%,rgba(179,126,78,.17),transparent 44%),linear-gradient(135deg,#25332c,#111b18 78%)!important
+}
+.portfolio-main .media-grid>.media-card:nth-child(3n+1) .media-logo{width:min(61%,228px);height:104px}
+.portfolio-main .media-grid>.media-card:nth-child(3n+2) .media-logo{width:min(75%,270px);height:92px}
+.portfolio-main .media-grid>.media-card:nth-child(3n) .media-logo{width:min(68%,244px);height:118px}
+@media(max-width:700px){
+  .portfolio-main .media-grid>.media-card:nth-child(n) .media-art{min-height:150px;height:150px}
+  .portfolio-main .media-grid>.media-card:nth-child(3n+1) .media-logo{width:62%;height:100px}
+  .portfolio-main .media-grid>.media-card:nth-child(3n+2) .media-logo{width:74%;height:90px}
+  .portfolio-main .media-grid>.media-card:nth-child(3n) .media-logo{width:68%;height:108px}
+}
+@media(prefers-reduced-motion:reduce){
+  .physics-cursor .cursor-ring,.physics-cursor .cursor-core{transition:none!important}
+}
