@@ -21,11 +21,167 @@
     });
   }
 
+
+  // Optional synthesized UI sound. It stays OFF until the visitor explicitly enables it.
+  const soundToggle = document.getElementById('sound-toggle');
+  let soundEnabled = false;
+  let audioContext = null;
+  const getAudioContext = () => {
+    if (audioContext) return audioContext;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioContext = new AudioContextClass();
+    return audioContext;
+  };
+  const playUiTone = (kind = 'click') => {
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+    try {
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const filter = audioContext.createBiquadFilter();
+      const settings = kind === 'hover'
+        ? { start: 720, end: 620, duration: 0.055, volume: 0.006 }
+        : kind === 'portrait'
+          ? { start: 470, end: 710, duration: 0.16, volume: 0.014 }
+          : { start: 540, end: 430, duration: 0.095, volume: 0.011 };
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(settings.start, now);
+      oscillator.frequency.exponentialRampToValueAtTime(settings.end, now + settings.duration);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1800, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(settings.volume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + settings.duration);
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + settings.duration + 0.02);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+      };
+    } catch (error) {
+      console.warn('HORUS UI sound unavailable:', error);
+    }
+  };
+
+  if (soundToggle) {
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+      soundToggle.setAttribute('aria-label', soundEnabled ? 'خاموش کردن صدای تعامل‌ها' : 'فعال کردن صدای تعامل‌ها');
+      soundToggle.title = soundEnabled ? 'صدای تعامل‌ها روشن است' : 'صدای تعامل‌ها خاموش است';
+      const label = soundToggle.querySelector('.sound-toggle-label');
+      if (label) label.textContent = soundEnabled ? 'صدا: روشن' : 'صدا: خاموش';
+      if (soundEnabled) {
+        const context = getAudioContext();
+        if (context && context.state === 'suspended') {
+          context.resume().then(() => playUiTone('click')).catch(() => {});
+        } else {
+          playUiTone('click');
+        }
+      }
+    });
+  }
+
+  const soundTargets = 'a,button,[role="button"],.project,.service-grid article';
+  document.addEventListener('pointerover', (event) => {
+    if (!soundEnabled || event.pointerType !== 'mouse') return;
+    const target = event.target.closest(soundTargets);
+    if (!target || target.contains(event.relatedTarget)) return;
+    playUiTone('hover');
+  }, { passive: true });
+  document.addEventListener('click', (event) => {
+    if (!soundEnabled || !event.target.closest('a,button,[role="button"]')) return;
+    playUiTone('click');
+  }, true);
+
+  // One founder gallery, embedded in the founder section. It also follows the story chapters.
+  const portraitGallery = document.querySelector('[data-portrait-gallery]');
+  const portraitSlides = portraitGallery ? Array.from(portraitGallery.querySelectorAll('[data-portrait-slide]')) : [];
+  const portraitTabs = portraitGallery ? Array.from(portraitGallery.querySelectorAll('[data-portrait-index]')) : [];
+  const portraitTitle = document.getElementById('founder-portrait-title');
+  const portraitCount = document.getElementById('founder-portrait-count');
+  const portraitTitles = ['نمای نیم‌رخ / لباس آبی', 'نمای نیم‌رخ / لباس سبز و عینک', 'نمای روبه‌رو / لباس مشکی'];
+  let activePortrait = 0;
+  const setFounderPortrait = (nextIndex, options = {}) => {
+    if (!portraitSlides.length) return;
+    const index = (nextIndex + portraitSlides.length) % portraitSlides.length;
+    const changed = index !== activePortrait;
+    activePortrait = index;
+    portraitSlides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle('is-active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    portraitTabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    if (portraitTitle) portraitTitle.textContent = portraitTitles[index];
+    if (portraitCount) portraitCount.innerHTML = String(index + 1).padStart(2, '0') + ' <b>/</b> 03';
+    if (portraitGallery) portraitGallery.dataset.currentPortrait = String(index);
+    if (changed && !options.fromScroll) playUiTone('portrait');
+  };
+
+  if (portraitGallery && portraitSlides.length === 3) {
+    portraitTabs.forEach((tab) => tab.addEventListener('click', () => {
+      setFounderPortrait(Number(tab.dataset.portraitIndex));
+    }));
+    const previous = portraitGallery.querySelector('[data-portrait-prev]');
+    const next = portraitGallery.querySelector('[data-portrait-next]');
+    if (previous) previous.addEventListener('click', () => setFounderPortrait(activePortrait - 1));
+    if (next) next.addEventListener('click', () => setFounderPortrait(activePortrait + 1));
+
+    const stage = document.getElementById('founder-portrait-stage');
+    let pointerStart = null;
+    if (stage) {
+      stage.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        pointerStart = { x: event.clientX, y: event.clientY };
+      }, { passive: true });
+      stage.addEventListener('pointerup', (event) => {
+        if (!pointerStart) return;
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        pointerStart = null;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          setFounderPortrait(activePortrait + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+      stage.addEventListener('pointercancel', () => { pointerStart = null; }, { passive: true });
+      if (!coarsePointer && !reducedMotion) {
+        stage.addEventListener('pointermove', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          const rect = stage.getBoundingClientRect();
+          const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
+          const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
+          portraitGallery.style.setProperty('--portrait-pointer-x', x.toFixed(1) + '%');
+          portraitGallery.style.setProperty('--portrait-pointer-y', y.toFixed(1) + '%');
+          const tilt = ((x - 50) / 50) * 1.7;
+          const frame = document.getElementById('founder-portrait-frame');
+          if (frame) frame.style.setProperty('--frame-tilt', tilt.toFixed(2) + 'deg');
+        }, { passive: true });
+        stage.addEventListener('pointerleave', () => {
+          const frame = document.getElementById('founder-portrait-frame');
+          if (frame) frame.style.setProperty('--frame-tilt', '0deg');
+          portraitGallery.style.setProperty('--portrait-pointer-x', '50%');
+          portraitGallery.style.setProperty('--portrait-pointer-y', '40%');
+        }, { passive: true });
+      }
+    }
+    setFounderPortrait(0, { fromScroll: true });
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 
   const revealTargets = document.querySelectorAll(
-    '.hero-copy,.hero-art,.section > .kicker,.intro-grid,.principles article,.service-grid article,.project,.process .steps article,.founder-visual,.founder-copy > *,.story-chapter,.gallery-card,.media-card,.contact > *'
+    '.hero-copy,.hero-art,.section > .kicker,.intro-grid,.principles article,.service-grid article,.project,.process .steps article,.founder-visual,.founder-gallery-shell,.founder-copy > *,.story-chapter,.media-card,.contact > *'
   );
   if (!reducedMotion && 'IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -126,17 +282,20 @@
   }
 
   const chapters = document.querySelectorAll('.story-chapter');
-  if ('IntersectionObserver' in window && chapters.length && !reducedMotion) {
+  if ('IntersectionObserver' in window && chapters.length) {
     const chapterObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           chapters.forEach((chapter) => chapter.classList.toggle('is-current', chapter === entry.target));
+          const chapterIndex = Math.max(0, Math.min(2, Number(entry.target.dataset.chapter || 1) - 1));
+          setFounderPortrait(chapterIndex, { fromScroll: true });
         }
       });
     }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
     chapters.forEach((chapter) => chapterObserver.observe(chapter));
   } else if (chapters[0]) {
     chapters[0].classList.add('is-current');
+    setFounderPortrait(0, { fromScroll: true });
   }
 
   const cursor = document.getElementById('physics-cursor');
