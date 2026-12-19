@@ -128,3 +128,9 @@ assert.match(html, /data-fallback="assets\/media-logos\/horus-channel-avatar-fal
 assert.ok(script.includes("document.querySelectorAll('[data-channel-avatar]')"), 'Telegram channel avatar fallback is wired');
 
 assert.match(html, /aria-label="HORUS 👁 @horus_ads · کانال نمونه‌کارها، مشاهده کانال ↗"/, 'Telegram channel link accessible name includes the full visible label');
+assert.match(html, /class="media-admin-link" href="https:\/\/t\.me\/hrus_ad"/, 'the administrator account is linked separately from the public Telegram channel');
+assert.match(html, /ارتباط با مدیر.*@hrus_ad/, 'administrator contact uses the supplied username as visible text');
+assert.ok(js.includes("const readingLine = window.innerHeight * 0.5"), 'founder chapter synchronization follows one deterministic viewport reading line');
+assert.ok(js.includes("chapters.forEach((chapter, index) => chapter.classList.toggle('is-current', index === activeChapterIndex))"), 'only the nearest founder chapter is active at a time');
+assert.ok(js.includes("travel = (activeChapterIndex + chapterProgress) / Math.max(1, chapters.length)"), 'portrait motion follows story chapter progress on short/touch viewports');
+
