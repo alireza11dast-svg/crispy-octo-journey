@@ -53,7 +53,15 @@ try {
     } else {
       await page.locator('.topbar .nav a[href="#founder"]').click();
     }
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => window.location.hash === '#founder', null, { timeout: 5000 });
+    await page.waitForFunction(() => {
+      const founder = document.querySelector('#founder');
+      const header = document.querySelector('.topbar');
+      if (!founder || !header) return false;
+      const expectedTop = header.getBoundingClientRect().height;
+      return Math.abs(founder.getBoundingClientRect().top - expectedTop) <= 5;
+    }, null, { timeout: 10000 });
+    await page.waitForTimeout(120);
 
     const metrics = await page.evaluate(() => {
       const rect = element => {
