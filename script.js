@@ -315,6 +315,8 @@
   const parallaxItems = reducedMotion ? [] : Array.from(document.querySelectorAll('[data-parallax]'));
   const sections = Array.from(document.querySelectorAll('main section[id]'));
   const navLinks = nav ? Array.from(nav.querySelectorAll('a[href^="#"]')) : [];
+  const chapters = Array.from(document.querySelectorAll('.story-chapter'));
+  const storyTrack = document.querySelector('.story-track');
   let scrollRaf = 0;
   let latestScrollY = window.scrollY;
 
@@ -324,7 +326,33 @@
     if (progress) progress.style.transform = 'scaleX(' + ratio + ')';
     if (portraitGallery) {
       const rect = portraitGallery.getBoundingClientRect();
-      const travel = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+      let travel = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+      if (chapters.length && storyTrack) {
+        const trackRect = storyTrack.getBoundingClientRect();
+        const trackVisible = trackRect.bottom > 0 && trackRect.top < window.innerHeight;
+        if (trackVisible) {
+          const readingLine = window.innerHeight * 0.5;
+          let activeChapterIndex = 0;
+          let nearestDistance = Infinity;
+          let activeChapterRect = null;
+          chapters.forEach((chapter, index) => {
+            const chapterRect = chapter.getBoundingClientRect();
+            const chapterCenter = (chapterRect.top + chapterRect.bottom) * 0.5;
+            const distance = Math.abs(chapterCenter - readingLine);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              activeChapterIndex = index;
+              activeChapterRect = chapterRect;
+            }
+          });
+          chapters.forEach((chapter, index) => chapter.classList.toggle('is-current', index === activeChapterIndex));
+          setFounderPortrait(activeChapterIndex, { fromScroll: true });
+          const chapterProgress = activeChapterRect
+            ? Math.min(1, Math.max(0, (readingLine - activeChapterRect.top) / Math.max(1, activeChapterRect.height)))
+            : 0.5;
+          travel = (activeChapterIndex + chapterProgress) / Math.max(1, chapters.length);
+        }
+      }
       if (!reducedMotion) {
         portraitGallery.style.setProperty('--gallery-scroll', ((travel - 0.5) * 12).toFixed(2) + 'deg');
         portraitGallery.style.setProperty('--gallery-shift-x', ((travel - 0.5) * 20).toFixed(2) + 'px');
@@ -371,21 +399,10 @@
     sections.forEach((section) => navObserver.observe(section));
   }
 
-  const chapters = document.querySelectorAll('.story-chapter');
-  if ('IntersectionObserver' in window && chapters.length) {
-    const chapterObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          chapters.forEach((chapter) => chapter.classList.toggle('is-current', chapter === entry.target));
-          const chapterIndex = Math.max(0, Math.min(2, Number(entry.target.dataset.chapter || 1) - 1));
-          setFounderPortrait(chapterIndex, { fromScroll: true });
-        }
-      });
-    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
-    chapters.forEach((chapter) => chapterObserver.observe(chapter));
-  } else if (chapters[0]) {
+  if (chapters.length) {
     chapters[0].classList.add('is-current');
     setFounderPortrait(0, { fromScroll: true });
+    requestScrollEffects();
   }
 
   const cursor = document.getElementById('physics-cursor');
