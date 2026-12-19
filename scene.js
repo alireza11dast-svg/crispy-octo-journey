@@ -19,12 +19,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
  const lp=new Float32Array(links.length*6),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x82aebd,transparent:true,opacity:mobile?.12:.18,depthWrite:false})));
  const grid=new THREE.GridHelper(32,36,0x466274,0x263e50);grid.position.set(0,-4.1,-2.7);grid.material.transparent=true;grid.material.opacity=.12;scene.add(grid);
  const p={x:0,y:0,tx:0,ty:0};let scroll=0,last=0;const clock=new THREE.Clock();
- function draw(t){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;core.rotation.y=t*.11+p.x*.14;core.rotation.x=Math.sin(t*.16)*.13+p.y*.12;inner.rotation.y=-t*.18;inner.rotation.x=t*.09;rc.rotation.z=.34+t*.12;ri.rotation.y=1.1+t*.08;
+ function draw(t){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;coreGroup.position.x=(coarse?-.25:-2.15)+p.x*.5;coreGroup.position.y=.25+p.y*.32;core.rotation.y=t*.11+p.x*.28;core.rotation.x=Math.sin(t*.16)*.13+p.y*.22;inner.rotation.y=-t*.18;inner.rotation.x=t*.09;rc.rotation.z=.34+t*.12;ri.rotation.y=1.1+t*.08;
  dots.forEach((d,i)=>{const v=t*(.18+i*.025)+i*Math.PI*.5;d.position.set(Math.cos(v)*1.62,Math.sin(v*1.12)*.64,Math.sin(v)*1.1)});
  satellites.forEach((g,i)=>{g.rotation.x=t*(.06+i*.009);g.rotation.y=t*(i%2?.11:-.09);g.position.y=(i-1.5)*1.45+Math.sin(t*.35+i)*.12});
- for(let i=0;i<count;i++){const k=i*3,v=phase[i];pos[k]=base[k]+Math.sin(t*.18+v)*.07+p.x*(.08+(i%7)*.006);pos[k+1]=base[k+1]+Math.cos(t*.16+v)*.065-p.y*.07;pos[k+2]=base[k+2]+Math.sin(t*.13+v*1.4)*.08}pg.attributes.position.needsUpdate=true;
+ for(let i=0;i<count;i++){const k=i*3,v=phase[i];pos[k]=base[k]+Math.sin(t*.18+v)*.07+p.x*(.22+(i%7)*.012);pos[k+1]=base[k+1]+Math.cos(t*.16+v)*.065-p.y*.16;pos[k+2]=base[k+2]+Math.sin(t*.13+v*1.4)*.08}pg.attributes.position.needsUpdate=true;
  for(let i=0;i<links.length;i++){const [x,y]=links[i],o=i*6,u=x*3,v=y*3;lp[o]=pos[u];lp[o+1]=pos[u+1];lp[o+2]=pos[u+2];lp[o+3]=pos[v];lp[o+4]=pos[v+1];lp[o+5]=pos[v+2]}lg.attributes.position.needsUpdate=true;
- camera.position.x+=(p.x*.28-camera.position.x)*.018;camera.position.y+=(p.y*.16-scroll*.18-camera.position.y)*.018;camera.lookAt(0,0,-.6);renderer.render(scene,camera)}
+ camera.position.x+=(p.x*.62-camera.position.x)*.025;camera.position.y+=(p.y*.34-scroll*.22-camera.position.y)*.025;camera.lookAt(0,0,-.6);renderer.render(scene,camera)}
  function animate(now){if(document.hidden||now-last<interval)return;last=now;draw(clock.getElapsedTime())}
  function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.15:1.5));renderer.setSize(innerWidth,innerHeight,false);if(reduced)draw(0)}
  addEventListener('resize',resize,{passive:true});addEventListener('pointermove',e=>{if(!reduced&&!coarse){p.tx=e.clientX/innerWidth*2-1;p.ty=-((e.clientY/innerHeight)*2-1)}},{passive:true});
