@@ -96,12 +96,12 @@ const localAnchors = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1
 assert.deepEqual([...new Set(localAnchors.filter(anchor => !allIds.includes(anchor)))], [], 'all in-page anchors resolve');
 
 
-const buttonsWithoutType = [...html.matchAll(/<button\b([^>]*)>/gi)].filter(match => !/\\btype=/.test(match[1]));
+const buttonsWithoutType = [...html.matchAll(/<button\b([^>]*)>/gi)].filter(match => !/\btype=/.test(match[1]));
 assert.equal(buttonsWithoutType.length, 0, 'every button declares an explicit type');
-const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)].filter(match => !/\\balt=/.test(match[1]));
+const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)].filter(match => !/\balt=/.test(match[1]));
 assert.equal(imagesWithoutAlt.length, 0, 'every image has meaningful alternative text');
-const externalBlankLinks = [...html.matchAll(/<a\b([^>]*)>/gi)].map(match => match[1]).filter(attrs => /\\btarget="_blank"/.test(attrs));
-assert.ok(externalBlankLinks.every(attrs => /\\brel="[^"]*noopener/.test(attrs)), 'external new-window links use rel=noopener');
+const externalBlankLinks = [...html.matchAll(/<a\b([^>]*)>/gi)].map(match => match[1]).filter(attrs => /\btarget="_blank"/.test(attrs));
+assert.ok(externalBlankLinks.every(attrs => /\brel="[^"]*noopener/.test(attrs)), 'external new-window links use rel=noopener');
 assert.match(html, /<html lang="fa" dir="rtl">/, 'document declares Persian language and RTL direction');
 assert.match(html, /name="viewport"/, 'document declares a responsive viewport');
 assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/, 'preview remains excluded from search indexing');
