@@ -33,7 +33,7 @@ for (const asset of portraits) {
   assert.ok(html.includes(encoded), `founder portrait is not referenced: ${asset}`);
 }
 
-assert.match(css, /\.scene-layer\{position:fixed;inset:0;z-index:-1/, 'metal background occupies the whole site');
+assert.match(css, /\.scene-layer\{\\s*position:fixed;inset:0;z-index:-1/, 'metal background occupies the whole site');
 assert.match(css, /object-fit:contain/, 'portrait source images are never cropped');
 assert.match(css, /prefers-reduced-motion:reduce/, 'reduced-motion styles exist');
 assert.match(css, /\.sound-toggle/, 'sound control has visual styling');
