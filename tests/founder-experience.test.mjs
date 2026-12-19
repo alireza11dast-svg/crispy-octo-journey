@@ -61,7 +61,7 @@ assert.match(scene, /new Camera/, '3D scene uses perspective camera');
 assert.match(scene, /surfaceHeight/, 'surface vertices are displaced by a procedural height field');
 assert.match(scene, /webglcontextlost/, 'WebGL context loss is handled');
 assert.match(scene, /scene-fallback/, 'a fallback background exists');
-assert.match(scene, /renderState = 'active'/, 'global 3D background exposes verified render state');
+assert.match(scene, /setRenderState\('active'/, 'global 3D background exposes verified render state');
 assert.match(scene, /setRenderState\('fallback'/, 'global 3D fallback exposes its state');
 assert.match(scene, /setRenderState\('active'/, 'global 3D renderer exposes its active state');
 assert.match(scene, /horus-scene-status/, 'renderer status is announced to assistive technology');
