@@ -30,7 +30,6 @@ jobs:
           test -s scene.js
           node --check script.js
           node --check scene.js
-          node --check script.js
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -75,8 +74,8 @@ jobs:
           html = (root / 'index.html').read_text(encoding='utf-8')
           script = (root / 'script.js').read_text(encoding='utf-8')
           import re
-          post_ids = re.findall(r'data-telegram-post="horus_ads/(\\d+)"', html)
-          embed_targets = re.findall(r'data-embed-target="media-embed-(\\d+)"', html)
+          post_ids = re.findall(r'data-telegram-post="horus_ads/([0-9]+)"', html)
+          embed_targets = re.findall(r'data-embed-target="media-embed-([0-9]+)"', html)
           if len(post_ids) != 14 or len(set(post_ids)) != 14:
               print('Expected 14 unique Telegram portfolio posts, found:', post_ids)
               raise SystemExit(1)

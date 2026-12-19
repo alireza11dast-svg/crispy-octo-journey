@@ -26,7 +26,7 @@ Human Anatomy Atlas, Gozargah, Binak, GymFit, HORUS FamilyNoor, HORUS AC Energy,
 ## Implementation notes
 
 - Public Telegram posts are displayed with Telegram's official post widget, not copied into the repository.
-- Embeds are loaded near the viewport to avoid loading all third-party media on initial page load.
+- Telegram widgets are loaded only after the visitor selects the in-page preview button; no video auto-plays on initial load.
 - Every embed retains a direct link to its original post as a fallback.
 - The portfolio is a preview-only change on branch `horus-biography-preview`; it does not deploy to `hrus.ir`.
 - Existing portrait files, shader scene, scroll effects, and cursor code are left intact.
