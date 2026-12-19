@@ -1085,3 +1085,51 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
 @media(prefers-reduced-motion:reduce){
   .scene-layer canvas{filter:brightness(1.85) saturate(1.35) contrast(1.12)!important}
 }
+
+
+/* HORUS resilient 2.5D scene: visible CSS depth remains when WebGL is unavailable. */
+.scene-layer{
+  --horus-pointer-x:50%;
+  --horus-pointer-y:38%;
+  --horus-scroll:0;
+  background:
+    radial-gradient(ellipse 62% 54% at 18% 20%,rgba(28,111,125,.42),transparent 72%),
+    radial-gradient(ellipse 52% 62% at 82% 76%,rgba(155,78,52,.34),transparent 74%),
+    radial-gradient(ellipse 70% 70% at 52% 48%,rgba(43,83,91,.25),transparent 78%),
+    #080e16!important;
+}
+.scene-layer:before{
+  display:block!important;
+  content:"";
+  position:absolute;inset:-18%;
+  z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 34% 22% at var(--horus-pointer-x) var(--horus-pointer-y),rgba(174,222,216,.24),transparent 76%),
+    radial-gradient(ellipse 42% 34% at 22% 30%,rgba(25,126,139,.24),transparent 72%),
+    radial-gradient(ellipse 38% 30% at 78% 72%,rgba(193,104,68,.22),transparent 72%);
+  filter:blur(24px) saturate(1.2);
+  transform:translate3d(calc((var(--horus-pointer-x) - 50%) * -.035),calc((var(--horus-scroll) * -34px) + (var(--horus-pointer-y) - 50%) * -.025),0) scale(1.04);
+  animation:horus-depth-drift 26s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.scene-layer:after{
+  display:block!important;
+  content:"";
+  position:absolute;inset:-10% -12%;
+  z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 42% 18% at 20% 28%,transparent 42%,rgba(169,210,207,.20) 44%,rgba(169,210,207,.07) 47%,transparent 52%),
+    radial-gradient(ellipse 48% 20% at 77% 69%,transparent 43%,rgba(196,125,93,.19) 45%,rgba(196,125,93,.06) 48%,transparent 53%),
+    repeating-linear-gradient(128deg,transparent 0 84px,rgba(169,210,207,.035) 85px,transparent 87px);
+  opacity:.9;
+  transform:perspective(900px) rotateX(7deg) translate3d(calc((var(--horus-pointer-x) - 50%) * .045),calc(var(--horus-scroll) * -48px),0) scale(1.08);
+  transform-origin:center;
+  animation:horus-depth-ribbons 34s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.scene-layer canvas{z-index:1!important;opacity:.82!important;mix-blend-mode:screen;filter:brightness(1.55) saturate(1.35) contrast(1.12)!important}
+.scene-vignette{z-index:2;pointer-events:none}
+@keyframes horus-depth-drift{0%{translate:-1.2% .8%;scale:1}100%{translate:1.5% -1.1%;scale:1.055}}
+@keyframes horus-depth-ribbons{0%{rotate:-1.1deg}100%{rotate:1.1deg}}
+@media(max-width:850px){.scene-layer:before{opacity:.82;filter:blur(18px)}.scene-layer:after{opacity:.58;transform:translateY(calc(var(--horus-scroll) * -20px)) scale(1.04)}.scene-layer canvas{opacity:.55!important}}
+@media(prefers-reduced-motion:reduce){.scene-layer:before,.scene-layer:after{animation:none!important;transform:none!important}.scene-layer canvas{opacity:.28!important}}
