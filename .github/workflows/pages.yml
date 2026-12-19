@@ -21,10 +21,20 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Set up Python for image optimization
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image optimization dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Generate responsive transparent WebP portraits
+        run: python scripts/optimize-portraits.py
       - name: Validate static site and local asset references
         run: |
           set -euo pipefail
           test -s index.html
+          test -s robots.txt
+          test -s sitemap.xml
           test -s style.css
           test -s script.js
           test -s scene.js
@@ -55,7 +65,7 @@ jobs:
                       self.ids.add(attrs['id'])
                   for key in ('src', 'href'):
                       value = attrs.get(key, '')
-                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js', 'layout-polish.css')):
+                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js', 'layout-polish.css', 'robots.txt', 'sitemap.xml')):
                           self.refs.append(value.split('#')[0].split('?')[0])
                       if key == 'href' and value.startswith('#'):
                           self.anchors.append(value[1:])
@@ -88,6 +98,10 @@ jobs:
               if (width, height) != (1086, 1448) or color_type not in (4, 6):
                   raise SystemExit(f'Expected 1086x1448 PNG with alpha: {item} (got {width}x{height}, color type {color_type})')
           print(f'Validated {len(page.refs)} local references and {len(required)} genuine-alpha portrait PNGs.')
+          optimized = sorted((root / 'assets/optimized').glob('*.webp'))
+          if len(optimized) != 12:
+              raise SystemExit(f'Expected 12 responsive WebP variants, found {len(optimized)}')
+          print(f'Validated {len(optimized)} generated responsive WebP portrait variants.')
           html = (root / 'index.html').read_text(encoding='utf-8')
           script = (root / 'script.js').read_text(encoding='utf-8')
           if 'id="portraits"' in html or 'href="#portraits"' in html or 'چند قاب' in html:
