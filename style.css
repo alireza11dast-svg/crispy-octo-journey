@@ -323,7 +323,7 @@ h2{font-size:clamp(33px,4.2vw,52px);line-height:1.48}
 .founder-portrait-frame{position:relative;width:100%;max-width:460px;margin:0 auto;aspect-ratio:4/5.25;min-height:0;border:1px solid rgba(169,210,207,.26);border-radius:28px;overflow:hidden;isolation:isolate;
  background:radial-gradient(ellipse at 50% 40%,rgba(66,117,118,.2),rgba(11,19,23,.28) 54%,rgba(5,10,14,.62));
  box-shadow:0 34px 100px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08);
- transform:perspective(1200px) rotateY(var(--frame-tilt,0deg)) translateY(var(--parallax-offset,0px));
+ transform:perspective(1200px) translate3d(var(--gallery-shift-x,0px),var(--parallax-offset,0px),var(--portal-depth,0px)) rotateX(var(--gallery-scroll,0deg)) rotateY(var(--frame-tilt,0deg));
  transition:transform .5s var(--ease-out),box-shadow .5s ease,border-color .4s ease;
 }
 .founder-portrait-frame:after{content:"";position:absolute;inset:13px;border:1px solid rgba(203,225,222,.2);border-radius:19px;pointer-events:none;z-index:5}
