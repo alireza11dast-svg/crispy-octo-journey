@@ -229,7 +229,7 @@
     mesh.setParent(scene);
 
     // A real indexed torus is rendered in the same WebGL scene behind the transparent portrait.
-    const makeTorusGeometry = (majorSegments = 144, tubeSegments = 22, majorRadius = 1.0, tubeRadius = 0.035) => {
+    const makeTorusGeometry = (majorSegments = 144, tubeSegments = 22, majorRadius = 1.0, tubeRadius = 0.052) => {
       const ringPositions = new Float32Array((majorSegments + 1) * (tubeSegments + 1) * 3);
       const ringNormals = new Float32Array((majorSegments + 1) * (tubeSegments + 1) * 3);
       const ringUvs = new Float32Array((majorSegments + 1) * (tubeSegments + 1) * 2);
@@ -304,17 +304,17 @@
         float spec1 = pow(max(dot(reflect(-L1, N), V), 0.0), 72.0);
         float spec2 = pow(max(dot(reflect(-L2, N), V), 0.0), 42.0);
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-        vec3 copper = vec3(0.72, 0.34, 0.20);
-        vec3 teal = vec3(0.22, 0.66, 0.64);
-        vec3 silver = vec3(0.76, 0.86, 0.82);
+        vec3 copper = vec3(0.86, 0.39, 0.23);
+        vec3 teal = vec3(0.15, 0.68, 0.67);
+        vec3 silver = vec3(0.88, 0.94, 0.90);
         float sweep = smoothstep(0.04, 0.96, fract(vUv.x + uTime * 0.012));
         vec3 alloy = mix(copper, teal, smoothstep(0.12, 0.88, vUv.x + 0.12 * sin(uTime * 0.18)));
         vec3 color = alloy * (0.16 + diffuse1 * 0.20 + diffuse2 * 0.10);
-        color += copper * spec1 * 0.88;
-        color += teal * spec2 * 0.78;
-        color += silver * fresnel * 0.34;
+        color += copper * spec1 * 1.12;
+        color += teal * spec2 * 1.02;
+        color += silver * fresnel * 0.48;
         color += silver * sweep * pow(max(dot(N, normalize(L1 + L2)), 0.0), 18.0) * 0.08;
-        gl_FragColor = vec4(color, uOpacity * (0.60 + fresnel * 0.40));
+        gl_FragColor = vec4(color, uOpacity * (0.72 + fresnel * 0.28));
       }
     `;
     const portalUniforms = {
@@ -364,7 +364,7 @@
       portalMesh.scale.set(scale, scale, scale);
       portalMesh.rotation.x = 0.22;
       portalMesh.rotation.z = -0.22;
-      portalUniforms.uOpacity.value = Math.min(0.86, visibility * 0.86);
+      portalUniforms.uOpacity.value = Math.min(0.94, visibility * 0.94);
     };
 
     const resize = () => {
