@@ -97,7 +97,6 @@ console.log('HORUS unified founder experience: all integration, interaction, ass
 
 assert.ok(layout.includes('scale(1) !important'), 'portrait image is not enlarged beyond the frame bounds');
 assert.ok(layout.includes('unicode-bidi:isolate'), 'portrait counter is isolated from surrounding RTL text');
-
 assert.ok(html.includes('layout-polish.css'), 'release layout stylesheet is loaded after the legacy sheet');
 assert.ok(layout.includes('.founder-visual') && layout.includes('position: relative !important'), 'founder visual remains in normal document flow');
 assert.ok(layout.includes('.project-index-sticky') && layout.includes('position: relative'), 'project index no longer pins a tall panel');
@@ -114,7 +113,6 @@ assert.deepEqual([...new Set(duplicateIds)], [], 'HTML contains no duplicate IDs
 const localAnchors = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual([...new Set(localAnchors.filter(anchor => !allIds.includes(anchor)))], [], 'all in-page anchors resolve');
 
-
 const buttonsWithoutType = [...html.matchAll(/<button\b([^>]*)>/gi)].filter(match => !/\btype=/.test(match[1]));
 assert.equal(buttonsWithoutType.length, 0, 'every button declares an explicit type');
 const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)].filter(match => !/\balt=/.test(match[1]));
@@ -127,15 +125,12 @@ assert.match(html, /name="robots" content="index,follow/, 'public founder resume
 assert.match(html, /rel="canonical"/, 'canonical URL is declared');
 assert.ok(html.includes('application/ld+json'), 'Person and Organization structured data is embedded');
 
-
 const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
 assert.ok(browserAudit.includes('A portfolio card did not reveal during normal user scrolling.'), 'browser audit verifies all 14 media cards reveal through ordinary scrolling');
 assert.ok(browserAudit.includes("portraitCounter.direction !== 'ltr'"), 'browser audit verifies portrait counter direction and order');
-
 assert.ok(browserAudit.includes('hasAlphaChannel'), 'browser audit verifies real PNG alpha-channel support');
 assert.ok(browserAudit.includes('topCornerOpaqueRatio'), 'browser audit checks corner patches for residual opaque background');
 assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
-
 assert.ok(script.includes("portraitGallery.style.setProperty('--gallery-shift-x'"), 'scroll-linked founder frame movement uses CSS variables');
 assert.ok(css.includes('var(--gallery-shift-x,0px)'), 'founder frame consumes horizontal scroll movement');
 assert.ok(css.includes('var(--gallery-scroll,0deg)'), 'founder frame consumes scroll-linked tilt');
@@ -143,14 +138,12 @@ assert.ok(browserAudit.includes('for (let chapterIndex = 1; chapterIndex <= 3; c
 assert.ok(script.includes('const focusFallback = window.setTimeout'), 'mobile destination focus has a reliable fallback');
 assert.ok(scene.includes("const availableContext = canvas.getContext('webgl2'"), 'WebGL is preflighted before OGL renderer construction');
 
-
 const mediaLogoRefs = [...html.matchAll(/class="media-logo" src="(assets\/media-logos\/[^"]+)"/g)].map(match => match[1]);
 assert.equal(mediaLogoRefs.length, 14, 'all 14 Telegram media cards have one mapped project identity mark');
 for (const asset of new Set(mediaLogoRefs)) assert.ok(existsSync(asset), 'missing portfolio identity artwork: ' + asset);
 assert.match(html, /data-channel-avatar src="https:\/\/cdn4\.telesco\.pe\/file\//, 'Telegram channel strip uses the verified public channel avatar');
 assert.match(html, /data-fallback="assets\/media-logos\/horus-channel-avatar-fallback\.svg"/, 'Telegram channel avatar has a local fallback');
 assert.ok(script.includes("document.querySelectorAll('[data-channel-avatar]')"), 'Telegram channel avatar fallback is wired');
-
 assert.match(html, /aria-label="HORUS 👁 @horus_ads · کانال نمونه‌کارها، مشاهده کانال ↗"/, 'Telegram channel link accessible name includes the full visible label');
 assert.match(html, /class="media-admin-link" href="https:\/\/t\.me\/hrus_ad"/, 'the administrator account is linked separately from the public Telegram channel');
 assert.match(html, /ارتباط با مدیر.*@hrus_ad/, 'administrator contact uses the supplied username as visible text');
@@ -160,14 +153,13 @@ assert.ok(script.includes('Math.abs(window.scrollY - manualPortraitLockY) > 90')
 assert.ok(script.includes("chapters.forEach((chapter, index) => chapter.classList.toggle('is-current', index === activeChapterIndex))"), 'only the nearest founder chapter is active at a time');
 assert.ok(script.includes("travel = (activeChapterIndex + chapterProgress) / Math.max(1, chapters.length)"), 'portrait motion follows story chapter progress on short/touch viewports');
 
-
 assert.match(html, /<meta name="robots" content="index,follow/, 'public resume can be indexed');
 assert.match(html, /<link rel="canonical" href="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\//, 'canonical URL is explicit');
 assert.match(html, /application\/ld\+json/, 'Person and Organization structured data exists');
 assert.match(html, /https:\/\/t\.me\/hrus_ad/, 'owner-supplied Telegram channel is used in identity data');
 assert.match(html, /<picture class="founder-picture">/g, 'founder portraits use responsive picture elements');
 assert.equal((html.match(/<picture class="founder-picture">/g) || []).length, 4, 'four portrait picture wrappers exist');
-assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 5, 'four gallery sources plus persistent mini source are wired');
+assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 6, 'four gallery sources, hero responsive srcset, and persistent mini source are wired');
 assert.match(layout, /\.founder-picture\s*\{/, 'responsive picture layout is styled in the release override sheet');
 
 assert.match(html, /og:image" content="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\/assets\/optimized\/horus-founder-card\.png"/, 'Open Graph image points to a generated 1200x630 social card');
@@ -175,8 +167,8 @@ assert.match(html, /twitter:card" content="summary_large_image"/, 'social cards 
 assert.ok(optimizer.includes('def build_social_card'), 'build pipeline generates a branded social card from the preserved portrait');
 
 assert.ok(html.includes('visual-refinement.css'), 'visual refinement stylesheet is loaded');
-assert.equal((html.match(/class=\"info-disclosure\"/g)||[]).length,6,'six service descriptions are disclosed on demand');
-assert.equal((html.match(/class=\"media-details\"/g)||[]).length,14,'fourteen media descriptions are disclosed on demand');
-assert.equal((html.match(/class=\"project-detail\"/g)||[]).length,10,'ten project descriptions are disclosed on demand');
+assert.equal((html.match(/class="info-disclosure"/g)||[]).length,6,'six service descriptions are disclosed on demand');
+assert.equal((html.match(/class="media-details"/g)||[]).length,14,'fourteen media descriptions are disclosed on demand');
+assert.equal((html.match(/class="project-detail"/g)||[]).length,10,'ten project descriptions are disclosed on demand');
 assert.ok(visualRefinementCss.includes('--horus-ink:#0B1718'),'new evergreen palette is active');
 assert.ok(visualRefinementCss.includes('font-size:clamp(16px'),'larger body typography is active');
