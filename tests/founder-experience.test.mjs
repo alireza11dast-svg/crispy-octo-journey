@@ -111,3 +111,10 @@ const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
 assert.ok(browserAudit.includes('hasAlphaChannel'), 'browser audit verifies real PNG alpha-channel support');
 assert.ok(browserAudit.includes('cornerOpaqueRatio'), 'browser audit checks corner patches for residual opaque background');
 assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
+
+assert.ok(script.includes("portraitGallery.style.setProperty('--gallery-shift-x'"), 'scroll-linked founder frame movement uses CSS variables');
+assert.ok(style.includes('var(--gallery-shift-x,0px)'), 'founder frame consumes horizontal scroll movement');
+assert.ok(style.includes('var(--gallery-scroll,0deg)'), 'founder frame consumes scroll-linked tilt');
+assert.ok(browserAudit.includes('Story chapter scroll did not synchronize the founder portrait.'), 'browser audit verifies narrative chapter portrait synchronization');
+assert.ok(script.includes('const focusFallback = window.setTimeout'), 'mobile destination focus has a reliable fallback');
+assert.ok(scene.includes("const availableContext = canvas.getContext('webgl2'"), 'WebGL is preflighted before OGL renderer construction');
