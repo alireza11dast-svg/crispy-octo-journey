@@ -538,3 +538,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #a9d2cf;outline-offset:4p
  .sound-toggle-label{display:none}
  .sound-toggle{width:34px;min-width:34px;padding:0;border-radius:50%}
 }
+
+/* Accessible but visually hidden status for the decorative WebGL canvas. */
+.sr-only{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+ overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
