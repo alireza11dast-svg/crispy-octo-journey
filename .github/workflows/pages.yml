@@ -30,6 +30,12 @@ jobs:
           test -s scene.js
           node --check script.js
           node --check scene.js
+          test -s metal-liquid-preview.html
+          test -s metal-liquid-preview.css
+          test -s metal-liquid-preview.js
+          test -s tests/metal-liquid-preview.test.mjs
+          node --check metal-liquid-preview.js
+          node tests/metal-liquid-preview.test.mjs
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
