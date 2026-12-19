@@ -274,3 +274,160 @@ button, a { -webkit-tap-highlight-color: transparent; }
   body.has-physics-cursor,
   body.has-physics-cursor * { cursor: auto !important; }
 }
+
+
+/* HORUS viewport containment and header stacking fix.
+   Visual layers are non-interactive and cannot widen the document. */
+html {
+  max-width: 100%;
+  overflow-x: clip;
+  scroll-padding-top: var(--horus-header-offset, 88px);
+}
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip !important;
+}
+body > header.topbar {
+  position: sticky !important;
+  top: 0;
+  z-index: 40 !important;
+  isolation: isolate;
+}
+body > main#main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+body > footer { position: relative; z-index: 1; }
+.scene-layer,
+.scene-layer canvas,
+.scene-vignette {
+  pointer-events: none !important;
+  max-width: 100%;
+}
+
+/* Portrait navigation is a separate control rail below the image. */
+.founder-gallery-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.founder-portrait-frame { flex: 0 0 auto; }
+.portrait-stage-footer {
+  position: relative;
+  inset: auto;
+  z-index: 8;
+  width: min(100%, 440px);
+  margin: 14px auto 0;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid rgba(169,210,207,.18);
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(13,22,27,.88), rgba(7,12,17,.94));
+  box-shadow: 0 14px 36px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04);
+  pointer-events: auto;
+}
+.portrait-stage-caption {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  width: 100%;
+  text-align: center;
+}
+.portrait-stage-caption strong { font-size: 15px; }
+.portrait-stage-caption small { font-size: 11px; color: #aab9b6; }
+.portrait-stage-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.portrait-arrow,
+.portrait-tab {
+  min-width: 42px;
+  min-height: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: rgba(7,13,17,.92);
+  border-color: rgba(169,210,207,.3);
+  font-size: 12px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.portrait-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.portrait-tab.is-active {
+  background: linear-gradient(145deg, rgba(196,125,93,.3), rgba(91,144,141,.22));
+  box-shadow: 0 0 0 2px rgba(196,125,93,.16), 0 5px 18px rgba(0,0,0,.2);
+}
+.portrait-gallery-note {
+  width: min(100%, 440px);
+  margin: 12px auto 0;
+}
+
+@media (max-width: 850px) {
+  body > header.topbar { z-index: 40 !important; }
+  .topbar .menu {
+    position: relative;
+    z-index: 43;
+    min-width: 44px;
+    min-height: 44px;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+  .topbar .nav.open {
+    z-index: 42;
+    pointer-events: auto;
+    max-height: min(72svh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .portrait-stage-footer {
+    width: min(100%, 420px);
+    margin-top: 12px;
+    padding: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .portrait-stage-footer {
+    width: min(100%, 390px);
+    border-radius: 15px;
+    gap: 10px;
+  }
+  .portrait-stage-controls { gap: 7px; }
+  .portrait-arrow,
+  .portrait-tab {
+    min-width: 40px;
+    min-height: 40px;
+    height: 40px;
+  }
+  .portrait-tabs { gap: 5px; }
+  .portrait-stage-caption strong { font-size: 14px; }
+  .portrait-stage-caption small { font-size: 10px; }
+}
+@media (max-width: 360px) {
+  .portrait-stage-controls { gap: 5px; }
+  .portrait-arrow,
+  .portrait-tab {
+    min-width: 36px;
+    min-height: 36px;
+    height: 36px;
+  }
+}
