@@ -43,6 +43,7 @@ h3{font-size:clamp(1.18rem,1.7vw,1.48rem)!important}
   border-color:var(--horus-jade)!important;
   font-weight:700!important
 }
+.topbar .top-cta{color:var(--horus-ink)!important}
 .button.ghost,.media-external{color:var(--horus-jade-strong)!important;border-color:var(--horus-line)!important}
 .service-grid article,.media-card,.project-index-sticky,.steps article{
   background:linear-gradient(145deg,rgba(29,55,52,.94),rgba(16,34,33,.96))!important;
