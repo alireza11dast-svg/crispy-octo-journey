@@ -15,7 +15,37 @@
       menu.setAttribute('aria-expanded', String(open));
       menu.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
     });
-    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+    nav.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener('click', (event) => {
+      const targetId = decodeURIComponent(link.hash.slice(1));
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target) {
+        closeMenu();
+        return;
+      }
+
+      event.preventDefault();
+      const wasOpen = nav.classList.contains('open');
+      closeMenu();
+
+      if (window.location.hash !== link.hash) {
+        window.history.pushState(null, '', link.hash);
+      }
+
+      const headerHeight = document.querySelector('.topbar')?.getBoundingClientRect().height || 0;
+      const targetTop = window.scrollY + target.getBoundingClientRect().top - headerHeight;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: reducedMotion ? 'auto' : 'smooth' });
+
+      if (wasOpen && window.matchMedia('(max-width: 850px)').matches) {
+        const heading = target.querySelector('h1,h2,h3') || target;
+        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+        const focusAfterScroll = () => heading.focus({ preventScroll: true });
+        if ('onscrollend' in window) {
+          window.addEventListener('scrollend', focusAfterScroll, { once: true });
+        } else {
+          window.setTimeout(focusAfterScroll, reducedMotion ? 0 : 700);
+        }
+      }
+    }));
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && nav.classList.contains('open')) {
         closeMenu();
