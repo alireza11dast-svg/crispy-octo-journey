@@ -17,7 +17,10 @@
     });
     nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMenu();
+      if (event.key === 'Escape' && nav.classList.contains('open')) {
+        closeMenu();
+        menu.focus();
+      }
     });
   }
 
@@ -186,6 +189,25 @@
         }, { passive: true });
       }
     }
+    portraitGallery.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target && event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      // The gallery is RTL: ArrowRight means previous, ArrowLeft means next.
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setFounderPortrait(activePortrait - 1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setFounderPortrait(activePortrait + 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setFounderPortrait(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setFounderPortrait(portraitSlides.length - 1);
+      }
+    });
+
     setFounderPortrait(0, { fromScroll: true });
   }
 
@@ -193,7 +215,7 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   const revealTargets = document.querySelectorAll(
-    '.hero-copy,.hero-art,.section > .kicker,.intro-grid,.principles article,.service-grid article,.project,.process .steps article,.founder-visual,.founder-gallery-shell,.founder-copy > *,.story-chapter,.media-card,.contact > *'
+    '.hero-copy,.hero-art,.section > .kicker,.intro-grid,.principles article,.service-grid article,.project,.process .steps article,.founder-visual,.founder-copy > *,.story-chapter,.media-card,.contact > *'
   );
   if (!reducedMotion && 'IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
