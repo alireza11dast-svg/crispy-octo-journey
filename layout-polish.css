@@ -1,0 +1,276 @@
+/* HORUS release layout corrections
+   Responsive layout, predictable portrait sizing, reachable controls and focus states.
+   This file is loaded after the legacy visual sheet and owns the final layout cascade. */
+
+:root {
+  --horus-header-offset: 88px;
+  --horus-control-size: 40px;
+}
+
+html { scroll-padding-top: var(--horus-header-offset); }
+body { overflow-x: clip; }
+img, svg, video { max-inline-size: 100%; }
+section[id] { scroll-margin-top: var(--horus-header-offset); }
+
+.founder {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(28px, 4.6vw, 68px);
+}
+.founder > * { min-width: 0; }
+
+.founder-visual {
+  position: relative !important;
+  inset-block-start: auto !important;
+  align-self: center;
+  min-height: 0 !important;
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+}
+
+.founder-gallery-shell {
+  width: 100%;
+  max-width: 490px;
+  margin-inline: auto;
+  padding: 8px 0 16px;
+}
+
+.founder-portrait-frame {
+  width: min(100%, 440px);
+  max-width: 440px;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 5.15;
+  margin-inline: auto;
+}
+
+.portrait-stage { inset: 0; overflow: hidden; touch-action: pan-y; }
+
+.founder-slide img {
+  padding: clamp(25px, 3.2vw, 36px) 12px 52px;
+  transform: translate3d(var(--subject-x, 0px), var(--subject-y, 0px), 38px) scale(1.015);
+}
+.founder-slide.is-active img {
+  transform: translate3d(var(--subject-x, 0px), var(--subject-y, 0px), 48px) scale(1.02);
+}
+.founder-slide-archive img {
+  transform: translate3d(var(--subject-x, 0px), var(--subject-y, 0px), 42px) scale(1.01);
+}
+
+.portrait-stage-top,
+.portrait-stage-footer,
+.portrait-frame-inner { transform: translateZ(72px); }
+
+.portrait-stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.portrait-arrow,
+.portrait-tab {
+  min-width: var(--horus-control-size);
+  min-height: var(--horus-control-size);
+  height: var(--horus-control-size);
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.portrait-tabs { display: flex; align-items: center; gap: 6px; }
+.portrait-tab { padding: 0 6px; }
+.portrait-gallery-note { margin-block-start: 14px; }
+
+.founder-copy { min-width: 0; max-width: 720px; }
+.founder-copy p,
+.story-intro,
+.story-chapter p {
+  font-size: clamp(14px, 1vw, 16px);
+  line-height: 2;
+}
+.story-chapter h3 { font-size: clamp(18px, 1.5vw, 22px); }
+.story-track { min-width: 0; }
+.tags span { font-size: 11px; }
+
+/* The project index is intentionally in document flow rather than a tall sticky panel. */
+.project-index-sticky {
+  position: relative;
+  inset-block-start: auto;
+  max-height: none;
+}
+.project-index-list li b {
+  font-size: clamp(11px, 0.85vw, 13px);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.project-index-list li small,
+.project-index-intro,
+.project-index-note {
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.media-card h3 { font-size: clamp(17px, 1.2vw, 19px); }
+.media-card p,
+.service-grid p,
+.project p,
+.steps p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.media-load,
+.media-external,
+.contact-links a,
+.button,
+.top-cta,
+.sound-toggle { min-height: 40px; }
+
+.nav { font-size: 14px; }
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #a9d2cf;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 5px rgba(169, 210, 207, 0.14);
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 850px) {
+  :root { --horus-header-offset: 78px; }
+  .founder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    align-items: start;
+  }
+  .founder-visual {
+    position: relative !important;
+    inset-block-start: auto !important;
+    width: min(100%, 480px);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .founder-gallery-shell { max-width: 460px; }
+  .founder-portrait-frame {
+    width: min(100%, 420px);
+    aspect-ratio: 4 / 5.2;
+  }
+  .founder-copy { max-width: none; }
+  .project-index-sticky {
+    position: relative;
+    inset-block-start: auto;
+  }
+  .portrait-stage-top,
+  .portrait-stage-footer,
+  .portrait-frame-inner { transform: translateZ(48px); }
+}
+
+@media (max-width: 600px) {
+  .founder { gap: 24px; }
+  .founder-visual { width: min(100%, 400px); }
+  .founder-portrait-frame {
+    width: min(100%, 390px);
+    aspect-ratio: 4 / 5.35;
+    border-radius: 23px;
+  }
+  .founder-slide img {
+    padding: 30px 7px 54px;
+    transform: translate3d(0, 0, 24px) scale(1.01);
+  }
+  .founder-slide.is-active img { transform: translate3d(0, 0, 32px) scale(1.015); }
+  .portrait-stage-top,
+  .portrait-stage-footer,
+  .portrait-frame-inner { transform: none; }
+  .portrait-stage-footer {
+    right: 15px;
+    left: 15px;
+    bottom: 15px;
+    gap: 10px;
+  }
+  .portrait-stage-controls {
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .portrait-arrow,
+  .portrait-tab {
+    min-width: 38px;
+    min-height: 38px;
+    height: 38px;
+  }
+  .portrait-tabs { gap: 5px; }
+  .portrait-stage-caption strong { font-size: 14px; }
+  .portrait-stage-caption small { font-size: 11px; }
+  .portrait-gallery-note { font-size: 9px; letter-spacing: 1.2px; }
+  .project-index-list li b,
+  .project-index-list li small { font-size: 12px; }
+  .media-card h3 { font-size: 18px; }
+  .media-card p { font-size: 14px; }
+}
+
+@media (max-width: 380px) {
+  .portrait-stage-footer { right: 12px; left: 12px; bottom: 12px; }
+  .portrait-arrow,
+  .portrait-tab {
+    min-width: 36px;
+    min-height: 36px;
+    height: 36px;
+  }
+  .portrait-tabs { gap: 3px; }
+  .portrait-stage-caption strong { font-size: 13px; }
+  .portrait-stage-caption small { font-size: 10px; }
+}
+
+/* Short desktop viewports: size the visual down instead of pinning it off-screen. */
+@media (min-width: 851px) and (max-height: 700px) {
+  .founder-visual {
+    position: relative !important;
+    inset-block-start: auto !important;
+    max-width: 420px;
+  }
+  .founder-portrait-frame { width: min(100%, 390px); }
+  .project-index-sticky {
+    position: relative;
+    inset-block-start: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .portrait-arrow:hover,
+  .portrait-tab:hover,
+  .contact-links a:hover,
+  .button:hover,
+  .media-load:hover,
+  .media-external:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .founder-gallery-orbit,
+  .portal-ring-main,
+  .portal-ring-inner,
+  .portal-ring-orbit,
+  .hero-art .ring,
+  .core { animation: none !important; }
+  .founder-portrait-frame,
+  .founder-slide,
+  .founder-slide img,
+  .founder-slide.is-active img,
+  .portrait-stage-sheen,
+  .portrait-arrow,
+  .portrait-tab,
+  .button,
+  .project,
+  .media-card,
+  .service-grid article,
+  .steps article,
+  .principles article,
+  .tags span {
+    transition: none !important;
+    transform: none !important;
+  }
+  .physics-cursor { display: none !important; }
+  body.has-physics-cursor,
+  body.has-physics-cursor * { cursor: auto !important; }
+}
