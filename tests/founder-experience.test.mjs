@@ -112,7 +112,7 @@ assert.match(html, /<html lang="fa" dir="rtl">/, 'document declares Persian lang
 assert.match(html, /name="viewport"/, 'document declares a responsive viewport');
 assert.match(html, /name="robots" content="index,follow/, 'public founder resume is crawlable and indexable');
 assert.match(html, /rel="canonical"/, 'canonical URL is declared');
-assert.match(html, /application\\/ld\\+json/, 'Person and Organization structured data is embedded');
+assert.ok(html.includes('application/ld+json'), 'Person and Organization structured data is embedded');
 
 
 const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
