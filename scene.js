@@ -1,13 +1,11 @@
-// HORUS static premium textured backdrop
-// Canvas 2D only: no WebGL, external renderer, or perpetual animation loop.
+// HORUS static premium textured backdrop.
+// A single Canvas 2D draw on load/resize: no pointer, scroll, or animation listeners.
 (() => {
   const stage = document.getElementById('horus-scene-stage');
   const canvas = document.getElementById('horus-scene');
   if (!stage || !canvas) return;
 
   const status = document.getElementById('horus-scene-status');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches;
   const setRenderState = (state, message) => {
     stage.dataset.renderState = state;
     document.documentElement.dataset.horusRenderer = state;
@@ -106,31 +104,8 @@
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; draw(); });
   };
-  const updateScroll = () => {
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
-    stage.style.setProperty('--horus-scroll', ratio.toFixed(4));
-    stage.style.setProperty('--horus-scroll-shift', (-22 * ratio).toFixed(1) + 'px');
-  };
-
   draw();
-  updateScroll();
   setRenderState('active', 'پس‌زمینه تیره با بافت ثابت و سبک فعال است.');
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('scroll', updateScroll, { passive: true });
-
-  if (!coarsePointer && !reducedMotion) {
-    window.addEventListener('pointermove', (event) => {
-      if (event.pointerType === 'touch') return;
-      const width = Math.max(1, window.innerWidth);
-      const height = Math.max(1, window.innerHeight);
-      const nx = event.clientX / width - .5;
-      const ny = event.clientY / height - .5;
-      stage.style.setProperty('--horus-pointer-x', (event.clientX / width * 100).toFixed(1) + '%');
-      stage.style.setProperty('--horus-pointer-y', (event.clientY / height * 100).toFixed(1) + '%');
-      stage.style.setProperty('--horus-shift-x', (-nx * 12).toFixed(1) + 'px');
-      stage.style.setProperty('--horus-inverse-shift-x', (nx * 15).toFixed(1) + 'px');
-      stage.style.setProperty('--horus-shift-y', (-ny * 9).toFixed(1) + 'px');
-    }, { passive: true });
-  }
 })();
