@@ -375,10 +375,11 @@ try {
 
     const portraitTab = page.locator('[data-portrait-index="2"]');
     await portraitTab.click();
+    await page.waitForTimeout(120);
     let activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
     if (activeSlide !== '2') {
       failed = true;
-      report.pageErrors.push({ viewport: viewport.name, message: 'Direct portrait selection failed.' });
+      report.pageErrors.push({ viewport: viewport.name, message: 'Direct portrait selection failed or was overwritten by scroll synchronization.' });
     }
     await portraitTab.focus();
     await page.keyboard.press('ArrowRight');
