@@ -1133,3 +1133,42 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
 @keyframes horus-depth-ribbons{0%{rotate:-1.1deg}100%{rotate:1.1deg}}
 @media(max-width:850px){.scene-layer:before{opacity:.82;filter:blur(18px)}.scene-layer:after{opacity:.58;transform:translateY(var(--horus-scroll-shift,0px)) scale(1.04)}.scene-layer canvas{opacity:.55!important}}
 @media(prefers-reduced-motion:reduce){.scene-layer:before,.scene-layer:after{animation:none!important;transform:none!important}.scene-layer canvas{opacity:.28!important}}
+
+/* HORUS scene v4: bring the copper alloy into the light without washing out content. */
+.scene-layer{
+  background:
+    radial-gradient(ellipse 52% 42% at 76% 32%,rgba(190,91,58,.34),transparent 72%),
+    radial-gradient(ellipse 62% 54% at 18% 24%,rgba(30,124,134,.40),transparent 72%),
+    radial-gradient(ellipse 60% 66% at 54% 76%,rgba(63,79,91,.25),transparent 78%),
+    #080e16!important;
+}
+.scene-layer:before{
+  background:
+    radial-gradient(ellipse 36% 24% at var(--horus-pointer-x) var(--horus-pointer-y),rgba(213,231,220,.28),transparent 76%),
+    radial-gradient(ellipse 44% 34% at 22% 30%,rgba(29,145,151,.30),transparent 72%),
+    radial-gradient(ellipse 40% 32% at 78% 70%,rgba(226,133,91,.34),transparent 72%),
+    radial-gradient(ellipse 27% 18% at 56% 44%,rgba(178,111,78,.15),transparent 78%);
+  filter:blur(22px) saturate(1.28);
+}
+.scene-layer:after{
+  background:
+    radial-gradient(ellipse 42% 18% at 20% 28%,transparent 40%,rgba(178,221,218,.26) 43%,rgba(178,221,218,.10) 47%,transparent 53%),
+    radial-gradient(ellipse 48% 20% at 77% 69%,transparent 40%,rgba(228,145,103,.34) 43%,rgba(228,145,103,.13) 48%,transparent 54%),
+    radial-gradient(ellipse 36% 15% at 56% 20%,transparent 42%,rgba(207,163,130,.18) 45%,transparent 53%),
+    repeating-linear-gradient(128deg,transparent 0 84px,rgba(184,216,211,.045) 85px,transparent 88px);
+  opacity:.96;
+}
+.scene-layer canvas{
+  opacity:.98!important;
+  mix-blend-mode:screen;
+  filter:brightness(1.76) saturate(1.52) contrast(1.16)!important;
+}
+@media(max-width:850px){
+  .scene-layer:before{opacity:.9;filter:blur(18px) saturate(1.2)}
+  .scene-layer:after{opacity:.76}
+  .scene-layer canvas{opacity:.76!important;filter:brightness(1.62) saturate(1.42) contrast(1.12)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-layer:before,.scene-layer:after{animation:none!important;transform:none!important}
+  .scene-layer canvas{opacity:.34!important;filter:brightness(1.24) saturate(1.14)!important}
+}
