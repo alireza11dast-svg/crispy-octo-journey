@@ -441,6 +441,7 @@
         stage.style.setProperty('--horus-pointer-x', (nx * 100 + 50).toFixed(1) + '%');
         stage.style.setProperty('--horus-pointer-y', (ny * 100 + 50).toFixed(1) + '%');
         stage.style.setProperty('--horus-shift-x', (-nx * 22).toFixed(1) + 'px');
+        stage.style.setProperty('--horus-inverse-shift-x', (nx * 26.4).toFixed(1) + 'px');
         stage.style.setProperty('--horus-shift-y', (-ny * 14).toFixed(1) + 'px');
       }, { passive: true });
     }
