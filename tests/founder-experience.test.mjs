@@ -7,6 +7,8 @@ const layout = readFileSync('layout-polish.css', 'utf8');
 const script = readFileSync('script.js', 'utf8');
 const scene = readFileSync('scene.js', 'utf8');
 const optimizer = readFileSync('scripts/optimize-portraits.py', 'utf8');
+const portraitPresenceCss = readFileSync('portrait-presence.css', 'utf8');
+const portraitPresenceScript = readFileSync('portrait-presence.js', 'utf8');
 
 const portraits = [
   'assets/incoming/Blue Japan Football Jersey Portrait.png',
@@ -21,6 +23,16 @@ assert.match(html, /id="horus-scene-status" role="status" aria-live="polite"/, '
 assert.match(html, /id="horus-scene-stage" data-render-state="loading"/, 'renderer exposes an explicit initial loading state');
 assert.match(html, /id="sound-toggle"[^>]*data-state="off"[^>]*aria-pressed="false"/, 'sound toggle exposes its initial off state');
 assert.match(html, /id="founder"/, 'founder section exists');
+assert.match(html, /data-hero-founder-portrait/, 'founder portrait is clearly featured in the opening hero');
+assert.match(html, /data-persistent-founder-mini/, 'persistent mini portrait exists outside the founder section');
+assert.ok(html.includes('portrait-presence.css') && html.includes('portrait-presence.js'), 'portrait presence assets are loaded');
+assert.match(portraitPresenceCss, /\.persistent-founder-mini\.is-visible/, 'mini portrait has a visible persistent scroll state');
+assert.match(portraitPresenceCss, /@media\(max-width:520px\)/, 'mini portrait scales down on narrow mobile screens');
+assert.match(portraitPresenceCss, /prefers-reduced-motion:reduce/, 'mini portrait respects reduced-motion preference');
+assert.match(portraitPresenceScript, /IntersectionObserver/, 'mini portrait changes with visible page chapters');
+assert.match(portraitPresenceScript, /founder-green-480\.webp/, 'mini portrait uses the supplied optimized green portrait');
+assert.match(portraitPresenceScript, /founder-black-480\.webp/, 'mini portrait uses the supplied optimized black portrait');
+assert.match(portraitPresenceScript, /founder-mirror-480\.webp/, 'mini portrait includes the archive portrait');
 assert.match(html, /data-portrait-gallery/, 'one founder portrait gallery is embedded');
 assert.match(html, /class="portrait-portal"/, 'the 3D circular portrait portal exists');
 assert.match(html, /portal-ring-main/, 'the metallic halo ring exists');
