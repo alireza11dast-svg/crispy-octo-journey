@@ -72,6 +72,21 @@ jobs:
               print('Missing founder images:', absent)
               raise SystemExit(1)
           print(f'Validated {len(page.refs)} local references and all {len(required)} founder images.')
+          html = (root / 'index.html').read_text(encoding='utf-8')
+          script = (root / 'script.js').read_text(encoding='utf-8')
+          import re
+          post_ids = re.findall(r'data-telegram-post="horus_ads/(\\d+)"', html)
+          embed_targets = re.findall(r'data-embed-target="media-embed-(\\d+)"', html)
+          if len(post_ids) != 14 or len(set(post_ids)) != 14:
+              print('Expected 14 unique Telegram portfolio posts, found:', post_ids)
+              raise SystemExit(1)
+          if sorted(post_ids) != sorted(embed_targets):
+              print('Telegram preview buttons and target containers do not match.')
+              raise SystemExit(1)
+          if '.media-card' not in script:
+              print('Media cards are not registered with the scroll reveal observer.')
+              raise SystemExit(1)
+          print('Validated 14 unique Telegram media cards, all lazy-embed targets, and scroll reveal registration.')
           PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

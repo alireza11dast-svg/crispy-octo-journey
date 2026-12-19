@@ -25,7 +25,7 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   const revealTargets = document.querySelectorAll(
-    '.hero-copy,.hero-art,.section > .kicker,.intro-grid,.principles article,.service-grid article,.project,.process .steps article,.founder-visual,.founder-copy > *,.story-chapter,.gallery-card,.contact > *'
+    '.hero-copy,.hero-art,.section > .kicker,.intro-grid,.principles article,.service-grid article,.project,.process .steps article,.founder-visual,.founder-copy > *,.story-chapter,.gallery-card,.media-card,.contact > *'
   );
   if (!reducedMotion && 'IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
