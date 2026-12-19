@@ -5,8 +5,11 @@
 - [ ] The retired “چند قاب، یک مسیر” section and the separate liquid-metal lab page are absent from the published HTML.
 - [ ] Three supplied founder photos and one approved archive portrait are used.
 - [ ] All 14 portfolio Telegram posts remain unique and their trigger/target pairs match.
+- [ ] Every media card has a relevant project identity mark.
+- [ ] Public Telegram channel profile picture loads with a local fallback.
 - [ ] Every local asset and in-page anchor resolves.
 - [ ] No unfinished project is described as completed.
+- [ ] Portfolio card marks distinguish source-provided logos from HORUS-designed project identifiers.
 
 ## 2. Layout and responsive behavior
 - [ ] No horizontal document overflow at 1440, 1024, 768, 390, or 320 CSS pixels.
