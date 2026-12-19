@@ -5,6 +5,7 @@ const html = readFileSync('index.html', 'utf8');
 const css = readFileSync('style.css', 'utf8');
 const script = readFileSync('script.js', 'utf8');
 const scene = readFileSync('scene.js', 'utf8');
+const optimizer = readFileSync('scripts/optimize-portraits.py', 'utf8');
 
 const portraits = [
   'assets/incoming/Blue Japan Football Jersey Portrait.png',
