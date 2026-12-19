@@ -63,9 +63,10 @@ try {
         };
       });
       const visibleCanvas = await page.screenshot({ type: 'png', animations: 'disabled' });
-      await page.addStyleTag({ content: '#horus-scene{visibility:hidden!important}' });
+      const hideCanvasStyle = await page.addStyleTag({ content: '#horus-scene{visibility:hidden!important}' });
       await page.waitForTimeout(80);
       const canvasHidden = await page.screenshot({ type: 'png', animations: 'disabled' });
+      await hideCanvasStyle.evaluate(element => element.remove());
       const visiblePng = PNG.sync.read(visibleCanvas);
       const hiddenPng = PNG.sync.read(canvasHidden);
       let changedPixels = 0;
