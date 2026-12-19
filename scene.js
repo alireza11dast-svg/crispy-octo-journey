@@ -423,6 +423,7 @@
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       scrollRatio = Math.min(1, Math.max(0, window.scrollY / max));
       stage.style.setProperty('--horus-scroll', scrollRatio.toFixed(4));
+      stage.style.setProperty('--horus-scroll-shift', (-48 * scrollRatio).toFixed(1) + 'px');
       updatePortraitPortal();
     };
     updateScroll();
@@ -435,8 +436,12 @@
         const aspect = window.innerWidth / Math.max(1, window.innerHeight);
         pointer.x = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * Math.min(10.0, 5.5 * aspect);
         pointer.y = (0.5 - event.clientY / Math.max(1, window.innerHeight)) * 6.2;
-        stage.style.setProperty('--horus-pointer-x', ((event.clientX / Math.max(1, window.innerWidth)) * 100).toFixed(1) + '%');
-        stage.style.setProperty('--horus-pointer-y', ((event.clientY / Math.max(1, window.innerHeight)) * 100).toFixed(1) + '%');
+        const nx = event.clientX / Math.max(1, window.innerWidth) - 0.5;
+        const ny = event.clientY / Math.max(1, window.innerHeight) - 0.5;
+        stage.style.setProperty('--horus-pointer-x', (nx * 100 + 50).toFixed(1) + '%');
+        stage.style.setProperty('--horus-pointer-y', (ny * 100 + 50).toFixed(1) + '%');
+        stage.style.setProperty('--horus-shift-x', (-nx * 22).toFixed(1) + 'px');
+        stage.style.setProperty('--horus-shift-y', (-ny * 14).toFixed(1) + 'px');
       }, { passive: true });
     }
 
