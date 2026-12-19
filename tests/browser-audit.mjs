@@ -296,9 +296,11 @@ try {
         const bytes = new Uint8Array(await response.arrayBuffer());
         const png = bytes.length > 26 &&
           bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71;
-        const colorType = png ? bytes[25] : null;
-        const hasAlphaChannel = colorType === 4 || colorType === 6;
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        const webp = bytes.length > 16 &&
+          String.fromCharCode(...bytes.slice(0,4)) === 'RIFF' &&
+          String.fromCharCode(...bytes.slice(8,12)) === 'WEBP';
+        const colorType = png ? bytes[25] : (webp ? 'WEBP' : null);
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: response.headers.get('content-type') || (webp ? 'image/webp' : 'image/png') }));
         const canvas = document.createElement('canvas');
         canvas.width = bitmap.width;
         canvas.height = bitmap.height;
@@ -326,9 +328,11 @@ try {
           if (pixels[i] <= 8) transparent++;
         }
         const transparentRatio = transparent / (canvas.width * canvas.height);
+        const hasAlphaChannel = (png && (colorType === 4 || colorType === 6)) || (webp && transparentRatio > 0.05);
         bitmap.close();
         results.push({
-          src: new URL(image.src).pathname,
+          src: new URL(image.currentSrc || image.src).pathname,
+          format: png ? 'PNG' : (webp ? 'WebP' : 'unknown'),
           width: canvas.width,
           height: canvas.height,
           colorType,
@@ -341,6 +345,11 @@ try {
       return results;
     });
     report.transparencyAudit = transparencyAudit;
+    const nonWebpPortraits = transparencyAudit.filter(asset => asset.format !== 'WebP');
+    if (nonWebpPortraits.length) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Responsive portrait images must be served as alpha-preserving WebP.', assets: nonWebpPortraits });
+    }
     for (const asset of transparencyAudit) {
       if (!asset.hasAlphaChannel || asset.topCornerOpaqueRatio.some(ratio => ratio > 0.12) || asset.transparentRatio < 0.05) {
         failed = true;
