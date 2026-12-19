@@ -106,3 +106,8 @@ assert.match(html, /<html lang="fa" dir="rtl">/, 'document declares Persian lang
 assert.match(html, /name="viewport"/, 'document declares a responsive viewport');
 assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/, 'preview remains excluded from search indexing');
 
+
+const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
+assert.ok(browserAudit.includes('hasAlphaChannel'), 'browser audit verifies real PNG alpha-channel support');
+assert.ok(browserAudit.includes('cornerAlpha'), 'browser audit checks transparent corner pixels');
+assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
