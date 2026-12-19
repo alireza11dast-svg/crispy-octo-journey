@@ -105,7 +105,7 @@
   const portraitTabs = portraitGallery ? Array.from(portraitGallery.querySelectorAll('[data-portrait-index]')) : [];
   const portraitTitle = document.getElementById('founder-portrait-title');
   const portraitCount = document.getElementById('founder-portrait-count');
-  const portraitTitles = ['نمای نیم‌رخ / لباس آبی', 'نمای نیم‌رخ / لباس سبز و عینک', 'نمای روبه‌رو / لباس مشکی'];
+  const portraitTitles = ['نمای نیم‌رخ / لباس آبی', 'نمای نیم‌رخ / لباس سبز و عینک', 'نمای روبه‌رو / لباس مشکی', 'پرتره آرشیوی / نمای آینه'];
   let activePortrait = 0;
   const setFounderPortrait = (nextIndex, options = {}) => {
     if (!portraitSlides.length) return;
@@ -123,12 +123,12 @@
       tab.setAttribute('aria-pressed', String(active));
     });
     if (portraitTitle) portraitTitle.textContent = portraitTitles[index];
-    if (portraitCount) portraitCount.innerHTML = String(index + 1).padStart(2, '0') + ' <b>/</b> 03';
+    if (portraitCount) portraitCount.innerHTML = String(index + 1).padStart(2, '0') + ' <b>/</b> ' + String(portraitSlides.length).padStart(2, '0');
     if (portraitGallery) portraitGallery.dataset.currentPortrait = String(index);
     if (changed && !options.fromScroll) playUiTone('portrait');
   };
 
-  if (portraitGallery && portraitSlides.length === 3) {
+  if (portraitGallery && portraitSlides.length === 4 && portraitTabs.length === portraitSlides.length) {
     portraitTabs.forEach((tab) => tab.addEventListener('click', () => {
       setFounderPortrait(Number(tab.dataset.portraitIndex));
     }));
@@ -162,15 +162,26 @@
           const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
           portraitGallery.style.setProperty('--portrait-pointer-x', x.toFixed(1) + '%');
           portraitGallery.style.setProperty('--portrait-pointer-y', y.toFixed(1) + '%');
-          const tilt = ((x - 50) / 50) * 1.7;
+          const tilt = ((x - 50) / 50) * 2.2;
+          const tiltY = -((y - 50) / 50) * 1.4;
           const frame = document.getElementById('founder-portrait-frame');
-          if (frame) frame.style.setProperty('--frame-tilt', tilt.toFixed(2) + 'deg');
+          if (frame) {
+            frame.style.setProperty('--frame-tilt', tilt.toFixed(2) + 'deg');
+            frame.style.setProperty('--frame-tilt-y', tiltY.toFixed(2) + 'deg');
+          }
+          portraitGallery.style.setProperty('--subject-x', (((x - 50) / 50) * -10).toFixed(1) + 'px');
+          portraitGallery.style.setProperty('--subject-y', (((y - 50) / 50) * -7).toFixed(1) + 'px');
         }, { passive: true });
         stage.addEventListener('pointerleave', () => {
           const frame = document.getElementById('founder-portrait-frame');
-          if (frame) frame.style.setProperty('--frame-tilt', '0deg');
+          if (frame) {
+            frame.style.setProperty('--frame-tilt', '0deg');
+            frame.style.setProperty('--frame-tilt-y', '0deg');
+          }
           portraitGallery.style.setProperty('--portrait-pointer-x', '50%');
           portraitGallery.style.setProperty('--portrait-pointer-y', '40%');
+          portraitGallery.style.setProperty('--subject-x', '0px');
+          portraitGallery.style.setProperty('--subject-y', '0px');
         }, { passive: true });
       }
     }
@@ -245,6 +256,12 @@
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.min(1, Math.max(0, latestScrollY / maxScroll));
     if (progress) progress.style.transform = 'scaleX(' + ratio + ')';
+    if (portraitGallery) {
+      const rect = portraitGallery.getBoundingClientRect();
+      const travel = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+      portraitGallery.style.setProperty('--gallery-scroll', ((travel - 0.5) * 26).toFixed(2) + 'deg');
+      portraitGallery.style.setProperty('--portal-depth', ((travel - 0.5) * 14).toFixed(2) + 'px');
+    }
     if (parallaxItems.length) {
       const viewportCenter = window.innerHeight * 0.5;
       parallaxItems.forEach((element) => {
