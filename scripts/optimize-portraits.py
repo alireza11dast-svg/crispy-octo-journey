@@ -99,8 +99,8 @@ def main() -> None:
                 resized.save(
                     target,
                     "WEBP",
-                    quality=92,
-                    method=6,
+                    quality=90,
+                    method=4,
                     alpha_quality=100,
                     exact=True,
                 )
