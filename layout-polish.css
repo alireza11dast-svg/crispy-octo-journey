@@ -717,3 +717,29 @@ body > footer { position: relative; z-index: 1; }
   .media-admin-link { transition:none!important; }
   .media-admin-link:hover { transform:none!important; }
 }
+
+
+/* Final visual QA: keep the complete transparent portrait inside its frame,
+   and isolate the numeric sequence from the page's RTL text direction. */
+#founder-portrait-stage #founder-portrait-count {
+  direction:ltr !important;
+  unicode-bidi:isolate;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#founder-portrait-stage .founder-slide img {
+  transform:translate3d(var(--subject-x,0px),var(--subject-y,0px),32px) scale(1) !important;
+  object-fit:contain;
+  object-position:center bottom;
+}
+#founder-portrait-stage .founder-slide.is-active img {
+  transform:translate3d(var(--subject-x,0px),var(--subject-y,0px),42px) scale(1) !important;
+}
+@media(max-width:850px) {
+  #founder-portrait-stage .founder-slide img {
+    transform:translate3d(0,0,20px) scale(1) !important;
+  }
+  #founder-portrait-stage .founder-slide.is-active img {
+    transform:translate3d(0,0,28px) scale(1) !important;
+  }
+}
