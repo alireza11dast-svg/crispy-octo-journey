@@ -16,7 +16,8 @@ const portraits = [
 assert.match(html, /id="horus-scene-stage"/, 'one global site background layer exists');
 assert.match(html, /id="horus-scene"/, 'global WebGL canvas exists');
 assert.match(html, /id="horus-scene-status" role="status" aria-live="polite"/, 'accessible renderer status exists');
-assert.match(html, /id="sound-toggle"[^>]*aria-pressed="false"/, 'sound toggle exposes its initial pressed state');
+assert.match(html, /id="horus-scene-stage" data-render-state="loading"/, 'renderer exposes an explicit initial loading state');
+assert.match(html, /id="sound-toggle"[^>]*data-state="off"[^>]*aria-pressed="false"/, 'sound toggle exposes its initial off state');
 assert.match(html, /id="founder"/, 'founder section exists');
 assert.match(html, /data-portrait-gallery/, 'one founder portrait gallery is embedded');
 assert.match(html, /class="portrait-portal"/, 'the 3D circular portrait portal exists');
@@ -46,6 +47,7 @@ assert.match(css, /rotateX\(var\(--frame-tilt-y/, 'portrait frame reacts with 3D
 
 assert.match(script, /AudioContext/, 'sound uses the native Web Audio API');
 assert.match(script, /setAttribute\('aria-pressed', String\(soundEnabled\)\)/, 'sound toggle announces its active state accessibly');
+assert.match(script, /soundToggle\.dataset\.state = soundEnabled \? 'on' : 'off'/, 'sound toggle exposes a machine-readable state');
 assert.match(script, /let soundEnabled = false/, 'sound is off by default');
 assert.match(script, /setFounderPortrait/, 'portrait controls are synchronized');
 assert.match(script, /data-portrait-prev/, 'previous portrait control is wired');
@@ -58,6 +60,8 @@ assert.doesNotMatch(script, /gallery-card/, 'old portrait gallery behavior is re
 assert.match(scene, /ogl@1\.0\.11/, 'OGL version is pinned');
 assert.match(scene, /new Geometry/, 'surface uses real indexed 3D geometry');
 assert.match(scene, /makeTorusGeometry/, 'portrait halo uses a real 3D torus mesh');
+assert.match(scene, /tubeRadius = 0\.052/, 'metal halo has a visible physical tube profile');
+assert.match(scene, /Math\.min\(0\.94, visibility \* 0\.94\)/, 'metal halo opacity is visible while the founder frame is on screen');
 assert.match(scene, /portalMesh\.scale\.set/, '3D halo follows the portrait frame dimensions');
 assert.match(scene, /portalMesh\.position\.x/, '3D halo follows the portrait frame horizontal position');
 assert.match(scene, /portalUniforms\.uOpacity/, '3D halo fades with founder frame visibility');
