@@ -63,7 +63,7 @@ try {
         };
       });
       const visibleCanvas = await page.screenshot({ type: 'png', animations: 'disabled' });
-      const hideCanvasStyle = await page.addStyleTag({ content: '#horus-scene{visibility:hidden!important}' });
+      const hideCanvasStyle = await page.addStyleTag({ content: '#horus-scene-stage{visibility:hidden!important}' });
       await page.waitForTimeout(80);
       const canvasHidden = await page.screenshot({ type: 'png', animations: 'disabled' });
       await hideCanvasStyle.evaluate(element => element.remove());
@@ -89,9 +89,9 @@ try {
       report.sceneVisualAudit.push({ viewport: viewport.name, ...sceneVisualAudit });
       if (!sceneVisualAudit.passed) {
         failed = true;
-        report.pageErrors.push({ viewport: viewport.name, message: 'WebGL reports active but does not produce enough visible pixel difference over the background.', sceneVisualAudit });
+        report.pageErrors.push({ viewport: viewport.name, message: 'Scene stage is present but does not produce enough visible pixel difference over the page background.', sceneVisualAudit });
       }
-      await page.evaluate(() => document.querySelector('#horus-scene').style.removeProperty('visibility'));
+      await page.evaluate(() => document.querySelector('#horus-scene-stage').style.removeProperty('visibility'));
     }
     // Load the portfolio identity assets intentionally so the audit checks the images, not merely their HTML references.
     await page.locator('#work').scrollIntoViewIfNeeded();
