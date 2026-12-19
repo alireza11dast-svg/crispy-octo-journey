@@ -190,6 +190,32 @@ try {
       report.pageErrors.push({ viewport: viewport.name, message: 'Renderer reports active while the WebGL canvas is hidden.' });
     }
 
+    // Exercise the real scroll-reveal path for every portfolio card before taking full-page evidence.
+    const mediaCards = page.locator('.media-card');
+    const mediaCardCount = await mediaCards.count();
+    const revealedMediaCards = [];
+    for (let cardIndex = 0; cardIndex < mediaCardCount; cardIndex++) {
+      const card = mediaCards.nth(cardIndex);
+      await card.scrollIntoViewIfNeeded();
+      const revealed = await page.waitForFunction((index) => {
+        const cardElement = document.querySelectorAll('.media-card')[index];
+        return !!cardElement && cardElement.classList.contains('visible') &&
+          Number.parseFloat(getComputedStyle(cardElement).opacity) >= 0.98;
+      }, cardIndex, { timeout: 5000 }).then(() => true).catch(() => false);
+      revealedMediaCards.push({ index: cardIndex + 1, visible: revealed });
+      if (!revealed) {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'A portfolio card did not reveal during normal user scrolling.', cardIndex: cardIndex + 1 });
+      }
+    }
+    if (mediaCardCount !== 14) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Expected exactly 14 portfolio cards during scroll-reveal QA.', mediaCardCount });
+    }
+    report.portfolioRevealAudit = report.portfolioRevealAudit || [];
+    report.portfolioRevealAudit.push({ viewport: viewport.name, mediaCardCount, revealedMediaCards });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(140);
     await page.screenshot({ path: artifactDir + '/' + viewport.name + '-viewport.png', fullPage: false, animations: 'disabled' });
     await page.screenshot({ path: artifactDir + '/' + viewport.name + '-full.png', fullPage: true, animations: 'disabled' });
 
@@ -390,6 +416,22 @@ try {
     await portraitTab.click();
     await page.waitForTimeout(120);
     let activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
+    const portraitCounter = await page.locator('#founder-portrait-count').evaluate(element => ({
+      direction: getComputedStyle(element).direction,
+      text: element.textContent.replace(/\s+/g, '')
+    }));
+    if (portraitCounter.direction !== 'ltr' || portraitCounter.text !== '03/04') {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Portrait counter direction/order is incorrect.', portraitCounter });
+    }
+    const portraitImageFit = await page.locator('.founder-slide.is-active img').evaluate(image => ({
+      objectFit: getComputedStyle(image).objectFit
+    }));
+    if (portraitImageFit.objectFit !== 'contain') {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Active founder portrait is not fitted with contain.', portraitImageFit });
+    }
+
     if (activeSlide !== '2') {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Direct portrait selection failed or was overwritten by scroll synchronization.' });
