@@ -4,7 +4,7 @@ A responsive, Persian-first founder biography and selected-work page for HORUS.
 
 **Preview:** https://alireza11dast-svg.github.io/crispy-octo-journey/
 
-This repository is the preview implementation for the HORUS founder page. The preview branch is intentionally separate from `main` and from the public `hrus.ir` website.
+This repository is the independent preview implementation for the HORUS founder page. The `horus-biography-preview` branch is intentionally separate from `main` and from the public `hrus.ir` website. The current GitHub Pages preview is public and indexable: `robots.txt` allows crawling, `sitemap.xml` points to the preview URL, and the HTML canonical/Open Graph/schema URLs identify the preview URL. Do not treat it as the production `hrus.ir` page.
 
 ## Project structure
 
@@ -48,7 +48,22 @@ The workflow:
 5. Runs Lighthouse for mobile and desktop and stores JSON reports.
 6. Uploads screenshots and audit reports as workflow artifacts.
 
-The preview is kept `noindex`. Do not merge this branch into `main` or change `hrus.ir` as part of preview QA. Production promotion requires a separate explicit release decision.
+The preview is public and indexable at its GitHub Pages URL. Its canonical URL, Open Graph URLs, structured-data URLs, and sitemap must be updated together before production promotion. Do not merge this branch into `main` or change `hrus.ir` as part of preview QA. Production promotion requires a separate integration/release step.
+
+## Free production-hosting route
+
+If the main `hrus.ir` source repository or hosting access remains unavailable, a separate subdomain such as `bio.hrus.ir` can be used as an independent static biography site with GitHub Pages. GitHub Pages supports custom domains on GitHub Free public repositories. This requires DNS access to create the GitHub Pages CNAME record and domain verification. Neither DNS nor the production domain is changed by this repository.
+
+For a production custom-domain release:
+1. Confirm the final hostname and who controls its DNS.
+2. Verify the custom domain in GitHub before assigning it.
+3. Add the exact CNAME record required by GitHub Pages at the DNS provider.
+4. Configure the custom domain in the repository's Pages settings and enforce HTTPS.
+5. Update the canonical URL, Open Graph URL/image URLs, Person/Organization schema IDs and URLs, and sitemap to the final hostname.
+6. Re-run the complete browser, accessibility, and Lighthouse workflow on the production URL.
+7. Keep the existing preview URL available until production verification is complete.
+
+Official reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site
 
 ## Local development
 
@@ -68,4 +83,4 @@ The browser audit runs in GitHub Actions with Playwright, Chromium, and axe-core
 
 ## Release status
 
-The active branch is a preview release candidate. See the latest GitHub Actions run and the release checklist before declaring a production release.
+The active branch is a preview release candidate. See the latest GitHub Actions run and the release checklist before declaring a production release. The current GitHub Pages preview is deployed; integration into `hrus.ir` or a custom subdomain has not been performed.
