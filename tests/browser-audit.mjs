@@ -1,0 +1,196 @@
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const baseURL = process.env.HORUS_BASE_URL || 'https://alireza11dast-svg.github.io/crispy-octo-journey/';
+const artifactDir = 'artifacts';
+await mkdir(artifactDir, { recursive: true });
+
+const viewports = [
+  { name: 'desktop-1440', width: 1440, height: 960, isMobile: false, hasTouch: false },
+  { name: 'laptop-short-1024', width: 1024, height: 700, isMobile: false, hasTouch: false },
+  { name: 'tablet-768', width: 768, height: 1024, isMobile: true, hasTouch: true },
+  { name: 'mobile-390', width: 390, height: 844, isMobile: true, hasTouch: true },
+  { name: 'mobile-narrow-320', width: 320, height: 740, isMobile: true, hasTouch: true }
+];
+
+const browser = await chromium.launch({ headless: true });
+const report = { url: baseURL, generatedAt: new Date().toISOString(), viewports: [], accessibility: [], pageErrors: [] };
+let failed = false;
+
+try {
+  for (const viewport of viewports) {
+    const page = await browser.newPage({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: 1,
+      isMobile: viewport.isMobile,
+      hasTouch: viewport.hasTouch
+    });
+
+    page.on('pageerror', error => report.pageErrors.push({ viewport: viewport.name, message: error.message }));
+    await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForSelector('#founder-portrait-frame', { timeout: 15000 });
+    await page.evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    });
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('#horus-scene-stage');
+      return !stage || stage.dataset.renderState !== 'loading';
+    }, { timeout: 15000 }).catch(() => {});
+    await page.locator('#founder').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+
+    const metrics = await page.evaluate(() => {
+      const rect = element => {
+        if (!element) return null;
+        const r = element.getBoundingClientRect();
+        return { x: r.x, y: r.y, top: r.top, right: r.right, bottom: r.bottom, left: r.left, width: r.width, height: r.height };
+      };
+      const overlaps = (a, b) => !!a && !!b &&
+        Math.min(a.right, b.right) > Math.max(a.left, b.left) + 1 &&
+        Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 1;
+
+      const founder = document.querySelector('#founder');
+      const visual = document.querySelector('.founder-visual');
+      const copy = document.querySelector('.founder-copy');
+      const frame = document.querySelector('#founder-portrait-frame');
+      const activeImage = document.querySelector('.founder-slide.is-active img');
+      const canvas = document.querySelector('#horus-scene');
+      const sceneStage = document.querySelector('#horus-scene-stage');
+      const root = document.documentElement;
+      const columns = founder ? getComputedStyle(founder).gridTemplateColumns.trim().split(/\s+/).length : 0;
+      const visualRect = rect(visual);
+      const copyRect = rect(copy);
+      const frameRect = rect(frame);
+      const controls = Array.from(document.querySelectorAll('[data-portrait-prev],[data-portrait-next],[data-portrait-index]')).map(rect);
+      const controlsOutsideViewport = controls.some(r => !r || r.left < -1 || r.right > innerWidth + 1);
+      const sceneState = sceneStage?.dataset.renderState || 'missing';
+
+      return {
+        viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+        documentWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        horizontalOverflow: root.scrollWidth > root.clientWidth + 1,
+        founder: { columns, rect: rect(founder), visual: visualRect, copy: copyRect, frame: frameRect, overlaps: overlaps(visualRect, copyRect) },
+        activeImage: { loaded: !!activeImage && activeImage.complete && activeImage.naturalWidth > 0, naturalWidth: activeImage?.naturalWidth || 0 },
+        controlsOutsideViewport: controlsOutsideViewport,
+        gallery: {
+          slideCount: document.querySelectorAll('[data-portrait-slide]').length,
+          activeSlide: document.querySelector('.founder-slide.is-active')?.dataset.portraitSlide ?? null,
+          tabCount: document.querySelectorAll('[data-portrait-index]').length
+        },
+        renderer: {
+          state: sceneState,
+          canvasInDom: !!canvas && canvas.isConnected,
+          canvasHidden: canvas?.hidden ?? null,
+          canvasWidth: canvas?.width ?? 0,
+          canvasHeight: canvas?.height ?? 0
+        }
+      };
+    });
+
+    if (metrics.horizontalOverflow) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Horizontal document overflow: ' + metrics.documentWidth + 'px > ' + metrics.clientWidth + 'px' });
+    }
+    if (!metrics.activeImage.loaded || metrics.gallery.slideCount !== 4 || metrics.gallery.tabCount !== 4) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Founder gallery image or controls failed to load.' });
+    }
+    if (metrics.founder.overlaps) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Founder portrait and story columns overlap.' });
+    }
+    if (viewport.width > 850 && metrics.founder.columns < 2) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Desktop founder section did not use two columns.' });
+    }
+    if (viewport.width <= 850 && metrics.founder.columns !== 1) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Tablet/mobile founder section did not stack into one column.' });
+    }
+    if (metrics.controlsOutsideViewport) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Portrait controls extend beyond the viewport.' });
+    }
+    if (metrics.renderer.state === 'active' && metrics.renderer.canvasHidden) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Renderer reports active while the WebGL canvas is hidden.' });
+    }
+
+    await page.screenshot({ path: artifactDir + '/' + viewport.name + '.png', fullPage: true, animations: 'disabled' });
+
+    const axeResults = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const violations = axeResults.violations.map(item => ({
+      id: item.id,
+      impact: item.impact,
+      help: item.help,
+      nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+    }));
+    report.accessibility.push({ viewport: viewport.name, violations });
+    if (violations.some(item => item.impact === 'critical' || item.impact === 'serious')) failed = true;
+
+    if (viewport.width <= 850) {
+      const menu = page.locator('.menu');
+      await menu.click();
+      const opened = await menu.getAttribute('aria-expanded');
+      await page.keyboard.press('Escape');
+      const closed = await menu.getAttribute('aria-expanded');
+      if (opened !== 'true' || closed !== 'false') {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'Mobile navigation did not open and close accessibly.' });
+      }
+    }
+
+    const portraitTab = page.locator('[data-portrait-index="2"]');
+    await portraitTab.click();
+    let activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
+    if (activeSlide !== '2') {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Direct portrait selection failed.' });
+    }
+    await portraitTab.focus();
+    await page.keyboard.press('ArrowRight');
+    activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
+    if (activeSlide !== '1') {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'RTL keyboard portrait navigation failed.' });
+    }
+
+    const sound = page.locator('#sound-toggle');
+    await sound.click();
+    const soundOn = await sound.getAttribute('aria-pressed');
+    await sound.click();
+    const soundOff = await sound.getAttribute('aria-pressed');
+    if (soundOn !== 'true' || soundOff !== 'false') {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Sound toggle state failed.' });
+    }
+
+    report.viewports.push({ name: viewport.name, metrics });
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
+
+await writeFile(artifactDir + '/responsive-audit.json', JSON.stringify(report, null, 2));
+console.log(JSON.stringify({
+  failed,
+  viewports: report.viewports.map(item => ({
+    name: item.name,
+    viewport: item.metrics.viewport,
+    columns: item.metrics.founder.columns,
+    overflow: item.metrics.horizontalOverflow,
+    renderer: item.metrics.renderer.state
+  })),
+  accessibility: report.accessibility.map(item => ({
+    viewport: item.viewport,
+    violations: item.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
+  })),
+  pageErrors: report.pageErrors
+}, null, 2));
+
+if (failed) process.exitCode = 1;
