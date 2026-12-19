@@ -85,13 +85,13 @@ assert.ok(layout.includes('.project-index-sticky') && layout.includes('position:
 assert.ok(layout.includes('@media (max-width: 850px)'), 'tablet and mobile founder layout breakpoint exists');
 assert.ok(layout.includes('@media (prefers-reduced-motion: reduce)'), 'release overrides preserve reduced-motion support');
 assert.ok(scene.includes('const sizeRatio = compact ? 0.82 : tablet ? 0.80 : 0.77'), 'WebGL torus width follows the CSS ring at responsive sizes');
-assert.ok(scene.includes('const centerRatio = compact ? 0.424 : tablet ? 0.435 : 0.433'), 'WebGL torus is vertically aligned with the CSS halo');
+assert.ok(scene.includes('const centerRatio = compact ? 0.427 : tablet ? 0.438 : 0.439'), 'WebGL torus is vertically aligned with the CSS halo');
 assert.ok(script.includes("portraitGallery.addEventListener('keydown'"), 'portrait gallery supports keyboard navigation');
 assert.ok(script.includes("event.key === 'ArrowRight'"), 'RTL arrow-key navigation is wired');
 
-const allIds = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const allIds = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 const duplicateIds = allIds.filter((value, index) => allIds.indexOf(value) !== index);
 assert.deepEqual([...new Set(duplicateIds)], [], 'HTML contains no duplicate IDs');
-const localAnchors = [...html.matchAll(/\\bhref="#([^"]+)"/g)].map(match => match[1]);
+const localAnchors = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual([...new Set(localAnchors.filter(anchor => !allIds.includes(anchor)))], [], 'all in-page anchors resolve');
 
