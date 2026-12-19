@@ -240,12 +240,25 @@ try {
       }
     }
 
-    for (let imageIndex = 0; imageIndex < 4; imageIndex++) {
-      await page.locator('[data-portrait-index="' + imageIndex + '"]').click();
-      await page.waitForFunction((index) => {
-        const image = document.querySelector('[data-portrait-slide="' + index + '"] img');
-        return !!image && image.complete && image.naturalWidth > 0;
-      }, imageIndex, { timeout: 10000 });
+    const founderImagesLoaded = await page.locator('[data-portrait-slide] img').evaluateAll(async (images) => {
+      const results = await Promise.all(images.map(async (image) => {
+        image.loading = 'eager';
+        if (!image.complete) {
+          await new Promise((resolve) => {
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', resolve, { once: true });
+          });
+        }
+        if (typeof image.decode === 'function' && image.naturalWidth > 0) {
+          await image.decode().catch(() => {});
+        }
+        return { src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0 };
+      }));
+      return results;
+    });
+    if (founderImagesLoaded.length !== 4 || founderImagesLoaded.some(image => !image.loaded)) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'One or more founder portrait files failed to load.', images: founderImagesLoaded });
     }
 
     const transparencyAudit = await page.evaluate(async () => {
