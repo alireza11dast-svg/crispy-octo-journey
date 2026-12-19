@@ -101,3 +101,55 @@ body.horus-metal-lab{margin:0;min-height:100vh;background:var(--lab-bg);color:va
   .founder-portrait,.portrait-choice,.portrait-arrow{transition:none!important}
   .founder-portrait{transform:none}
 }
+
+/* CSS liquid-metal fallback: expressive when WebGL is unavailable. */
+.metal-backdrop:before{
+  content:"";position:absolute;inset:-28%;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(ellipse at 28% 42%,rgba(196,125,93,.42) 0,transparent 28%),
+    radial-gradient(ellipse at 64% 38%,rgba(105,190,185,.36) 0,transparent 30%),
+    radial-gradient(ellipse at 54% 76%,rgba(182,207,204,.19) 0,transparent 25%),
+    conic-gradient(from 228deg at 52% 52%,transparent 0 18%,rgba(116,164,162,.15) 24%,transparent 32%,rgba(196,125,93,.16) 43%,transparent 54%,rgba(165,207,202,.13) 66%,transparent 78%);
+  filter:blur(26px) saturate(1.2);
+  transform:rotate(-12deg) scale(1.12);
+}
+.metal-backdrop:after{
+  content:"";position:absolute;inset:-20%;pointer-events:none;opacity:0;
+  background:
+    repeating-linear-gradient(133deg,transparent 0 19px,rgba(170,207,205,.105) 20px,rgba(255,255,255,.025) 21px,transparent 24px 54px),
+    repeating-linear-gradient(133deg,transparent 0 49px,rgba(196,125,93,.12) 50px,transparent 52px 96px);
+  -webkit-mask-image:radial-gradient(ellipse at 52% 48%,#000 0 22%,rgba(0,0,0,.78) 44%,transparent 72%);
+  mask-image:radial-gradient(ellipse at 52% 48%,#000 0 22%,rgba(0,0,0,.78) 44%,transparent 72%);
+  filter:blur(1px);
+  transform:perspective(900px) rotateX(58deg) rotateZ(-14deg) scale(1.55);
+  transform-origin:center;
+}
+.metal-backdrop.metal-fallback:before{
+  opacity:.86;
+  animation:metal-fallback-flow 27s ease-in-out infinite alternate;
+}
+.metal-backdrop.metal-fallback:after{
+  opacity:.58;
+  animation:metal-fallback-ribbons 34s ease-in-out infinite alternate;
+}
+@keyframes metal-fallback-flow{
+  0%{transform:translate3d(-2%,1%,0) rotate(-13deg) scale(1.08)}
+  100%{transform:translate3d(3%,-2%,0) rotate(-7deg) scale(1.16)}
+}
+@keyframes metal-fallback-ribbons{
+  0%{transform:perspective(900px) rotateX(58deg) rotateZ(-16deg) scale(1.45) translateX(-1%)}
+  100%{transform:perspective(900px) rotateX(55deg) rotateZ(-10deg) scale(1.62) translateX(2%)}
+}
+.lab-status[data-state="active"] i{background:#83c9bb;box-shadow:0 0 14px #83c9bb88}
+.lab-status[data-state="fallback"] i{background:#d59a70;box-shadow:0 0 14px #d59a7088}
+.lab-status[data-state="active"]{color:#abd5cf}
+.lab-status[data-state="fallback"]{color:#d8b49b}
+@media(max-width:760px){
+  .metal-backdrop:before{inset:-18%;filter:blur(34px) saturate(1.05)}
+  .metal-backdrop:after{inset:-25%;opacity:.8}
+}
+@media(prefers-reduced-motion:reduce){
+  .metal-backdrop.metal-fallback:before,.metal-backdrop.metal-fallback:after{animation:none!important}
+  .metal-backdrop.metal-fallback:before{transform:rotate(-10deg) scale(1.1)}
+  .metal-backdrop.metal-fallback:after{transform:perspective(900px) rotateX(58deg) rotateZ(-13deg) scale(1.5)}
+}
