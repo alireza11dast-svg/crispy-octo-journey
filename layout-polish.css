@@ -511,3 +511,158 @@ body > footer { position: relative; z-index: 1; }
   }
   .portrait-chevron { width: 7px; height: 7px; }
 }
+
+
+/* HORUS portfolio identity system and official Telegram channel strip */
+.media-intro {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  padding:18px 0 20px;
+  border-bottom:1px solid rgba(185,212,217,.12);
+}
+.media-intro-label {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  color:#dce5df;
+  font:700 10px Manrope,sans-serif;
+  letter-spacing:1.9px;
+}
+.media-intro-label small {
+  color:#8fa9a9;
+  font:600 9px Manrope,sans-serif;
+  letter-spacing:1.2px;
+}
+.media-channel-link {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:64px;
+  padding:7px 12px 7px 8px;
+  border:1px solid rgba(185,212,217,.2);
+  border-radius:999px;
+  background:linear-gradient(120deg,rgba(26,47,63,.76),rgba(12,21,30,.82));
+  color:#f0eee7;
+  text-decoration:none;
+  transition:border-color .25s ease,transform .25s ease,background .25s ease,box-shadow .25s ease;
+}
+.media-channel-link:hover {
+  border-color:rgba(196,125,93,.7);
+  transform:translateY(-2px);
+  background:linear-gradient(120deg,rgba(35,59,72,.92),rgba(16,28,38,.94));
+  box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+.media-channel-avatar {
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:50%;
+  border:1px solid rgba(196,125,93,.55);
+  background:#101d2a;
+  box-shadow:0 0 18px rgba(185,212,217,.12);
+}
+.media-channel-avatar img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.media-channel-copy {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+.media-channel-copy strong {
+  font:800 13px Manrope,sans-serif;
+  letter-spacing:1px;
+}
+.media-channel-copy strong span { color:#d6b16e; }
+.media-channel-copy small { color:#a7bbb8; font-size:10px; }
+.media-channel-cta {
+  margin-inline-start:5px;
+  padding-inline-start:12px;
+  border-inline-start:1px solid rgba(185,212,217,.16);
+  color:#e0b48d;
+  font-size:10px;
+  white-space:nowrap;
+}
+.media-art {
+  min-height:158px;
+  height:clamp(150px,14vw,184px);
+  isolation:isolate;
+}
+.media-art:before,
+.media-art:after { pointer-events:none; }
+.media-logo {
+  position:relative;
+  z-index:1;
+  display:block;
+  width:min(68%,260px);
+  height:108px;
+  object-fit:contain;
+  filter:drop-shadow(0 10px 24px rgba(0,0,0,.28));
+  transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .45s ease;
+}
+.media-card:hover .media-logo {
+  transform:translateY(-3px) scale(1.035);
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.34)) saturate(1.08);
+}
+.media-play {
+  position:absolute;
+  z-index:3;
+  left:16px;
+  bottom:14px;
+  width:34px;
+  height:34px;
+  padding-left:2px;
+  font-size:11px;
+  background:rgba(7,13,19,.78);
+  backdrop-filter:blur(8px);
+}
+.media-art-label {
+  z-index:2;
+  right:15px;
+  bottom:14px;
+  left:auto;
+  font-size:7px;
+  letter-spacing:1.15px;
+  text-align:right;
+}
+.media-card-copy { min-width:0; }
+.media-card-foot,
+.media-actions { flex-wrap:wrap; }
+.media-load,
+.media-external {
+  min-height:42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.media-load:disabled { opacity:.65; cursor:progress; }
+.media-embed { min-width:0; overflow:hidden; }
+.media-embed iframe { max-width:100%; border:0; }
+
+@media (max-width:700px) {
+  .media-intro { align-items:stretch; flex-direction:column; gap:13px; }
+  .media-channel-link { width:100%; border-radius:18px; }
+  .media-channel-cta { margin-inline-start:auto; padding-inline-start:8px; font-size:9px; }
+  .media-art { height:160px; }
+  .media-logo { width:min(70%,245px); height:102px; }
+}
+@media (max-width:360px) {
+  .media-channel-copy small { font-size:9px; }
+  .media-channel-cta { display:none; }
+  .media-logo { width:73%; height:96px; }
+  .media-art-label { font-size:6px; letter-spacing:.8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .media-channel-link,.media-logo,.media-card,.media-play { transition:none!important; }
+  .media-channel-link:hover,.media-card:hover,.media-card:hover .media-logo,.media-card:hover .media-play { transform:none!important; }
+}
