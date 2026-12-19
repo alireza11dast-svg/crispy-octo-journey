@@ -143,7 +143,9 @@
   const portraitCount = document.getElementById('founder-portrait-count');
   const portraitTitles = ['نمای نیم‌رخ / لباس آبی', 'نمای نیم‌رخ / لباس سبز و عینک', 'نمای روبه‌رو / لباس مشکی', 'پرتره آرشیوی / نمای آینه'];
   let activePortrait = 0;
+  let manualPortraitLockY = null;
   const setFounderPortrait = (nextIndex, options = {}) => {
+    if (!options.fromScroll) manualPortraitLockY = window.scrollY;
     if (!portraitSlides.length) return;
     const index = (nextIndex + portraitSlides.length) % portraitSlides.length;
     const changed = index !== activePortrait;
@@ -345,8 +347,13 @@
               activeChapterRect = chapterRect;
             }
           });
-          chapters.forEach((chapter, index) => chapter.classList.toggle('is-current', index === activeChapterIndex));
-          setFounderPortrait(activeChapterIndex, { fromScroll: true });
+          if (manualPortraitLockY !== null && Math.abs(window.scrollY - manualPortraitLockY) > 90) {
+            manualPortraitLockY = null;
+          }
+          if (manualPortraitLockY === null) {
+            chapters.forEach((chapter, index) => chapter.classList.toggle('is-current', index === activeChapterIndex));
+            setFounderPortrait(activeChapterIndex, { fromScroll: true });
+          }
           const chapterProgress = activeChapterRect
             ? Math.min(1, Math.max(0, (readingLine - activeChapterRect.top) / Math.max(1, activeChapterRect.height)))
             : 0.5;
