@@ -359,7 +359,7 @@
       const compact = width <= 600;
       const tablet = width <= 850;
       const sizeRatio = compact ? 0.82 : tablet ? 0.80 : 0.77;
-      const centerRatio = compact ? 0.424 : tablet ? 0.435 : 0.433;
+      const centerRatio = compact ? 0.427 : tablet ? 0.438 : 0.439;
       const centerY = rect.top + rect.height * centerRatio;
       portalMesh.position.x = ((centerX / width) - 0.5) * viewWidth;
       portalMesh.position.y = (0.5 - (centerY / height)) * viewHeight;
