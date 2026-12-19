@@ -231,11 +231,22 @@ try {
         const context = canvas.getContext('2d', { willReadFrequently: true });
         context.drawImage(bitmap, 0, 0);
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        const points = [
-          [1, 1], [canvas.width - 2, 1],
-          [1, canvas.height - 2], [canvas.width - 2, canvas.height - 2]
+        const patchSize = Math.max(12, Math.round(Math.min(canvas.width, canvas.height) * 0.012));
+        const cornerOrigins = [
+          [0, 0],
+          [canvas.width - patchSize, 0],
+          [0, canvas.height - patchSize],
+          [canvas.width - patchSize, canvas.height - patchSize]
         ];
-        const cornerAlpha = points.map(([x, y]) => pixels[(y * canvas.width + x) * 4 + 3]);
+        const cornerOpaqueRatio = cornerOrigins.map(([originX, originY]) => {
+          let opaque = 0;
+          for (let y = originY; y < originY + patchSize; y++) {
+            for (let x = originX; x < originX + patchSize; x++) {
+              if (pixels[(y * canvas.width + x) * 4 + 3] > 8) opaque++;
+            }
+          }
+          return Number((opaque / (patchSize * patchSize)).toFixed(4));
+        });
         let transparent = 0;
         for (let i = 3; i < pixels.length; i += 4) {
           if (pixels[i] <= 8) transparent++;
@@ -248,7 +259,8 @@ try {
           height: canvas.height,
           colorType,
           hasAlphaChannel,
-          cornerAlpha,
+          cornerPatchSize: patchSize,
+          cornerOpaqueRatio,
           transparentRatio: Number(transparentRatio.toFixed(4))
         });
       }
@@ -256,7 +268,7 @@ try {
     });
     report.transparencyAudit = transparencyAudit;
     for (const asset of transparencyAudit) {
-      if (!asset.hasAlphaChannel || asset.cornerAlpha.some(alpha => alpha > 8) || asset.transparentRatio < 0.05) {
+      if (!asset.hasAlphaChannel || asset.cornerOpaqueRatio.some(ratio => ratio > 0.12) || asset.transparentRatio < 0.05) {
         failed = true;
         report.pageErrors.push({
           viewport: viewport.name,
