@@ -59,6 +59,10 @@ try {
       const canvas = document.querySelector('#horus-scene');
       const sceneStage = document.querySelector('#horus-scene-stage');
       const root = document.documentElement;
+      const overflowElements = Array.from(document.querySelectorAll('body *')).map(element => {
+        const r = element.getBoundingClientRect();
+        return { tag: element.tagName, id: element.id, className: typeof element.className === 'string' ? element.className : '', left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), position: getComputedStyle(element).position };
+      }).filter(item => item.width > innerWidth + 2 || item.left < -2 || item.right > innerWidth + 2).slice(0, 30);
       const columns = founder ? getComputedStyle(founder).gridTemplateColumns.trim().split(/\s+/).length : 0;
       const visualRect = rect(visual);
       const copyRect = rect(copy);
@@ -70,7 +74,9 @@ try {
       return {
         viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
         documentWidth: root.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
         clientWidth: root.clientWidth,
+        overflowElements,
         horizontalOverflow: root.scrollWidth > root.clientWidth + 1,
         founder: { columns, rect: rect(founder), visual: visualRect, copy: copyRect, frame: frameRect, overlaps: overlaps(visualRect, copyRect) },
         activeImage: { loaded: !!activeImage && activeImage.complete && activeImage.naturalWidth > 0, naturalWidth: activeImage?.naturalWidth || 0 },
@@ -119,7 +125,8 @@ try {
       report.pageErrors.push({ viewport: viewport.name, message: 'Renderer reports active while the WebGL canvas is hidden.' });
     }
 
-    await page.screenshot({ path: artifactDir + '/' + viewport.name + '.png', fullPage: true, animations: 'disabled' });
+    await page.screenshot({ path: artifactDir + '/' + viewport.name + '-viewport.png', fullPage: false, animations: 'disabled' });
+    await page.screenshot({ path: artifactDir + '/' + viewport.name + '-full.png', fullPage: true, animations: 'disabled' });
 
     const axeResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -134,14 +141,37 @@ try {
     if (violations.some(item => item.impact === 'critical' || item.impact === 'serious')) failed = true;
 
     if (viewport.width <= 850) {
-      const menu = page.locator('.menu');
-      await menu.click();
-      const opened = await menu.getAttribute('aria-expanded');
-      await page.keyboard.press('Escape');
-      const closed = await menu.getAttribute('aria-expanded');
-      if (opened !== 'true' || closed !== 'false') {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForTimeout(120);
+      const menuDiagnostics = await page.evaluate(() => {
+        const menu = document.querySelector('.menu');
+        const header = document.querySelector('header.topbar');
+        const main = document.querySelector('main#main');
+        const r = menu.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return {
+          menuRect: { left: r.left, top: r.top, width: r.width, height: r.height },
+          hitTag: hit?.tagName || null,
+          hitClass: typeof hit?.className === 'string' ? hit.className : '',
+          hitIsMenu: !!hit && (hit === menu || menu.contains(hit)),
+          headerZ: getComputedStyle(header).zIndex,
+          mainZ: getComputedStyle(main).zIndex
+        };
+      });
+      metrics.menuDiagnostics = menuDiagnostics;
+      if (!menuDiagnostics.hitIsMenu) {
         failed = true;
-        report.pageErrors.push({ viewport: viewport.name, message: 'Mobile navigation did not open and close accessibly.' });
+        report.pageErrors.push({ viewport: viewport.name, message: 'Mobile menu hit target is blocked.', diagnostics: menuDiagnostics });
+      } else {
+        const menu = page.locator('.menu');
+        await menu.click({ timeout: 5000 });
+        const opened = await menu.getAttribute('aria-expanded');
+        await page.keyboard.press('Escape');
+        const closed = await menu.getAttribute('aria-expanded');
+        if (opened !== 'true' || closed !== 'false') {
+          failed = true;
+          report.pageErrors.push({ viewport: viewport.name, message: 'Mobile navigation did not open and close accessibly.' });
+        }
       }
     }
 
@@ -173,11 +203,14 @@ try {
     report.viewports.push({ name: viewport.name, metrics });
     await context.close();
   }
+} catch (error) {
+  failed = true;
+  report.pageErrors.push({ viewport: 'harness', message: error?.stack || String(error) });
 } finally {
   await browser.close();
+  await writeFile(artifactDir + '/responsive-audit.json', JSON.stringify(report, null, 2));
 }
 
-await writeFile(artifactDir + '/responsive-audit.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify({
   failed,
   viewports: report.viewports.map(item => ({
