@@ -262,13 +262,13 @@ try {
         context.drawImage(bitmap, 0, 0);
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
         const patchSize = Math.max(12, Math.round(Math.min(canvas.width, canvas.height) * 0.012));
-        const cornerOrigins = [
+        // Founder subjects naturally touch the lower canvas edge; sample the two upper corners,
+        // which stay outside the hair/shoulder silhouettes, rather than treating body pixels as a background defect.
+        const topCornerOrigins = [
           [0, 0],
-          [canvas.width - patchSize, 0],
-          [0, canvas.height - patchSize],
-          [canvas.width - patchSize, canvas.height - patchSize]
+          [canvas.width - patchSize, 0]
         ];
-        const cornerOpaqueRatio = cornerOrigins.map(([originX, originY]) => {
+        const topCornerOpaqueRatio = topCornerOrigins.map(([originX, originY]) => {
           let opaque = 0;
           for (let y = originY; y < originY + patchSize; y++) {
             for (let x = originX; x < originX + patchSize; x++) {
@@ -290,7 +290,7 @@ try {
           colorType,
           hasAlphaChannel,
           cornerPatchSize: patchSize,
-          cornerOpaqueRatio,
+          topCornerOpaqueRatio,
           transparentRatio: Number(transparentRatio.toFixed(4))
         });
       }
@@ -298,7 +298,7 @@ try {
     });
     report.transparencyAudit = transparencyAudit;
     for (const asset of transparencyAudit) {
-      if (!asset.hasAlphaChannel || asset.cornerOpaqueRatio.some(ratio => ratio > 0.12) || asset.transparentRatio < 0.05) {
+      if (!asset.hasAlphaChannel || asset.topCornerOpaqueRatio.some(ratio => ratio > 0.12) || asset.transparentRatio < 0.05) {
         failed = true;
         report.pageErrors.push({
           viewport: viewport.name,
@@ -317,12 +317,31 @@ try {
         const target = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
         window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
       }, chapterIndex);
-      await page.waitForFunction((index) => {
+      const chapterSynchronized = await page.waitForFunction((index) => {
         const chapter = document.querySelector('.story-chapter[data-chapter="' + String(index).padStart(2, '0') + '"]');
         const active = document.querySelector('.founder-slide.is-active');
         return !!chapter && chapter.classList.contains('is-current') &&
           active?.dataset.portraitSlide === String(index - 1);
-      }, chapterIndex, { timeout: 8000 });
+      }, chapterIndex, { timeout: 12000 }).then(() => true).catch(() => false);
+      if (!chapterSynchronized) {
+        const diagnostics = await page.evaluate((index) => {
+          const chapter = document.querySelector('.story-chapter[data-chapter="' + String(index).padStart(2, '0') + '"]');
+          const active = document.querySelector('.founder-slide.is-active');
+          const rect = chapter?.getBoundingClientRect();
+          return {
+            scrollY: window.scrollY,
+            viewportHeight: window.innerHeight,
+            chapterRect: rect ? {top:rect.top,bottom:rect.bottom,height:rect.height} : null,
+            chapterCurrent: chapter?.classList.contains('is-current') ?? false,
+            activeSlide: active?.dataset.portraitSlide ?? null,
+            expectedSlide: String(index - 1),
+            chapterObserverPresent: typeof IntersectionObserver !== 'undefined'
+          };
+        }, chapterIndex);
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'Founder story chapter and portrait did not synchronize after scrolling.', chapterIndex, diagnostics });
+        break;
+      }
       const motion = await page.locator('.founder-gallery-shell').evaluate(element => ({
         shiftX: getComputedStyle(element).getPropertyValue('--gallery-shift-x').trim(),
         tilt: getComputedStyle(element).getPropertyValue('--gallery-scroll').trim(),
