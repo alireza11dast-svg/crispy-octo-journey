@@ -33,3 +33,23 @@ body>header,body>main,body>footer{position:relative;z-index:1}.topbar{background
 @keyframes horus-grid-drift{0%{background-position:0 0,0 0,0 0}100%{background-position:0 0,48px 24px,24px 48px}}
 @media(max-width:850px){.scene-layer:before{animation-duration:30s}.scene-layer:after{opacity:.55;mask-image:linear-gradient(90deg,#000,transparent 95%)}}
 @media(prefers-reduced-motion:reduce){.scene-layer:before,.scene-layer:after{animation:none!important}.scene-layer:before{background:radial-gradient(ellipse at 20% 40%,rgba(196,125,93,.11),transparent 50%),radial-gradient(ellipse at 78% 72%,rgba(77,131,153,.14),transparent 54%)}}
+
+
+/* Story chapters and accessible scroll reveals */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.story-intro{max-width:680px;margin:0 0 28px;color:#c5d0da;font-size:14px}
+.story-track{position:relative;display:grid;gap:0;margin:24px 0 0;padding-right:24px}
+.story-track:before{content:"";position:absolute;right:5px;top:8px;bottom:18px;width:1px;background:linear-gradient(180deg,var(--copper),rgba(185,212,217,.16))}
+.story-chapter{position:relative;padding:0 0 28px 0}
+.story-chapter:before{content:"";position:absolute;right:-24px;top:7px;width:11px;height:11px;border:1px solid var(--copper);border-radius:50%;background:var(--bg);box-shadow:0 0 0 5px rgba(196,125,93,.08)}
+.story-chapter-meta{display:flex;gap:12px;align-items:center;color:var(--copper);font:10px Manrope,sans-serif;letter-spacing:1.6px}
+.story-chapter-meta span:first-child{color:var(--ice);font-weight:800}
+.story-chapter h3{font-size:clamp(17px,2vw,22px);line-height:1.8;margin:8px 0;color:var(--cream);max-width:640px}
+.story-chapter p{font-size:12px;color:var(--muted);max-width:620px;margin:0}
+.story-chapter:nth-child(2) h3{color:var(--ice)}
+.story-chapter:nth-child(3) h3{color:#e5b29a}
+.project-copy small{font-size:10px;letter-spacing:.1px}
+.project:hover .project-copy small{border-color:#b9d4d966}
+@media(max-width:850px){.story-track{margin-top:20px}.story-chapter{padding-bottom:24px}}
+@media(prefers-reduced-motion:reduce){.reveal,.reveal.visible{opacity:1;transform:none;transition:none!important}}
