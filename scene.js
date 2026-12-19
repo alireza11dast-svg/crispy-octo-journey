@@ -86,8 +86,10 @@
         const b = a + 1;
         const c = a + columns + 1;
         const d = c + 1;
-        indices[index++] = a; indices[index++] = c; indices[index++] = b;
-        indices[index++] = b; indices[index++] = c; indices[index++] = d;
+        // Counter-clockwise winding keeps the liquid surface front-facing
+        // for OGL's default back-face culling when viewed from the +Z camera.
+        indices[index++] = a; indices[index++] = b; indices[index++] = c;
+        indices[index++] = b; indices[index++] = d; indices[index++] = c;
       }
     }
 
