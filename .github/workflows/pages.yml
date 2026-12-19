@@ -71,7 +71,17 @@ jobs:
               print('Broken anchors:', broken)
               print('Missing founder images:', absent)
               raise SystemExit(1)
-          print(f'Validated {len(page.refs)} local references and all {len(required)} founder images.')
+          import struct
+          for item in required:
+              with open(root / item, 'rb') as handle:
+                  header = handle.read(26)
+              if header[:8] != b'\\x89PNG\\r\\n\\x1a\\n':
+                  raise SystemExit(f'Not a PNG: {item}')
+              width, height = struct.unpack('>II', header[16:24])
+              color_type = header[25]
+              if (width, height) != (1086, 1448) or color_type not in (4, 6):
+                  raise SystemExit(f'Expected 1086x1448 PNG with alpha: {item} (got {width}x{height}, color type {color_type})')
+          print(f'Validated {len(page.refs)} local references and {len(required)} genuine-alpha portrait PNGs.')
           html = (root / 'index.html').read_text(encoding='utf-8')
           script = (root / 'script.js').read_text(encoding='utf-8')
           if 'id="portraits"' in html or 'href="#portraits"' in html or 'چند قاب' in html:
