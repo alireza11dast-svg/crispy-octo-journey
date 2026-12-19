@@ -39,10 +39,12 @@
         const heading = target.querySelector('h1,h2,h3') || target;
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
         const focusAfterScroll = () => heading.focus({ preventScroll: true });
+        const focusFallback = window.setTimeout(focusAfterScroll, reducedMotion ? 0 : 850);
         if ('onscrollend' in window) {
-          window.addEventListener('scrollend', focusAfterScroll, { once: true });
-        } else {
-          window.setTimeout(focusAfterScroll, reducedMotion ? 0 : 700);
+          window.addEventListener('scrollend', () => {
+            window.clearTimeout(focusFallback);
+            focusAfterScroll();
+          }, { once: true });
         }
       }
     }));
@@ -312,8 +314,15 @@
     if (portraitGallery) {
       const rect = portraitGallery.getBoundingClientRect();
       const travel = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
-      portraitGallery.style.setProperty('--gallery-scroll', ((travel - 0.5) * 26).toFixed(2) + 'deg');
-      portraitGallery.style.setProperty('--portal-depth', ((travel - 0.5) * 14).toFixed(2) + 'px');
+      if (!reducedMotion) {
+        portraitGallery.style.setProperty('--gallery-scroll', ((travel - 0.5) * 12).toFixed(2) + 'deg');
+        portraitGallery.style.setProperty('--gallery-shift-x', ((travel - 0.5) * 20).toFixed(2) + 'px');
+        portraitGallery.style.setProperty('--portal-depth', ((travel - 0.5) * 10).toFixed(2) + 'px');
+      } else {
+        portraitGallery.style.setProperty('--gallery-scroll', '0deg');
+        portraitGallery.style.setProperty('--gallery-shift-x', '0px');
+        portraitGallery.style.setProperty('--portal-depth', '0px');
+      }
     }
     if (parallaxItems.length) {
       const viewportCenter = window.innerHeight * 0.5;
