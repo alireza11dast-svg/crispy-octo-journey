@@ -21,6 +21,57 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate static site and local asset references
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s style.css
+          test -s script.js
+          test -s scene.js
+          node --check script.js
+          node --check scene.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+                  self.ids = set()
+                  self.anchors = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get('id'):
+                      self.ids.add(attrs['id'])
+                  for key in ('src', 'href'):
+                      value = attrs.get(key, '')
+                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js')):
+                          self.refs.append(value.split('#')[0].split('?')[0])
+                      if key == 'href' and value.startswith('#'):
+                          self.anchors.append(value[1:])
+
+          root = Path('.')
+          page = Page()
+          page.feed((root / 'index.html').read_text(encoding='utf-8'))
+          missing = sorted({ref for ref in page.refs if ref and not (root / ref).is_file()})
+          broken = sorted({anchor for anchor in page.anchors if anchor and anchor not in page.ids})
+          required = [
+              'assets/founder/portrait-mirror.png',
+              'assets/founder/portrait-billiards.png',
+              'assets/founder/portrait-composition-01.png',
+              'assets/founder/portrait-composition-02.png',
+              'assets/founder/portrait-scenes-01.png',
+              'assets/founder/portrait-scenes-02.png',
+          ]
+          absent = [item for item in required if not (root / item).is_file()]
+          if missing or broken or absent:
+              print('Missing local references:', missing)
+              print('Broken anchors:', broken)
+              print('Missing founder images:', absent)
+              raise SystemExit(1)
+          print(f'Validated {len(page.refs)} local references and all {len(required)} founder images.')
+          PY
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

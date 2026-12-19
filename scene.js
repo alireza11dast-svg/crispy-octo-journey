@@ -1,34 +1,140 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
-(() => {
- const stage=document.getElementById('horus-scene-stage'), canvas=document.getElementById('horus-scene'); if(!stage||!canvas)return;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches,mobile=matchMedia('(max-width: 760px)').matches,count=mobile?190:420,interval=mobile?1000/30:1000/45;
- let renderer;try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'low-power',depth:true,stencil:false})}catch(e){stage.classList.add('scene-fallback');return}
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.15:1.5));renderer.setSize(innerWidth,innerHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;renderer.setClearColor(0x111a2b,0);
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,80);camera.position.set(0,0,10.5);scene.add(new THREE.AmbientLight(0xb9d4d9,.85));
- const a=new THREE.PointLight(0xc47d5d,15,18,2);a.position.set(-4,3,3);scene.add(a);const b=new THREE.PointLight(0x78b8cf,12,20,2);b.position.set(4,-2,1);scene.add(b);
- const coreGroup=new THREE.Group();coreGroup.position.set(coarse?-.25:-2.15,.25,-1.65);scene.add(coreGroup);
- const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.12,2),new THREE.MeshStandardMaterial({color:0xb9d4d9,metalness:.72,roughness:.28,transparent:true,opacity:.48,wireframe:true}));coreGroup.add(core);
- const inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),new THREE.MeshStandardMaterial({color:0xc47d5d,metalness:.78,roughness:.23,transparent:true,opacity:.25,wireframe:true}));coreGroup.add(inner);
- const rc=new THREE.Mesh(new THREE.TorusGeometry(1.62,.012,8,160),new THREE.MeshStandardMaterial({color:0xc47d5d,metalness:.8,roughness:.24,transparent:true,opacity:.78}));rc.rotation.set(.95,.25,.35);coreGroup.add(rc);
- const ri=new THREE.Mesh(new THREE.TorusGeometry(1.86,.007,6,160),new THREE.MeshStandardMaterial({color:0xb9d4d9,metalness:.65,roughness:.32,transparent:true,opacity:.42}));ri.rotation.set(.3,1.1,-.48);coreGroup.add(ri);
- const dots=[];const dg=new THREE.SphereGeometry(.045,10,10);for(let i=0;i<4;i++){const d=new THREE.Mesh(dg,new THREE.MeshStandardMaterial({color:i%2?0xb9d4d9:0xc47d5d,emissive:i%2?0x31515b:0x63321e,emissiveIntensity:.8,metalness:.6,roughness:.25}));coreGroup.add(d);dots.push(d)}
- const satellites=[];for(let i=0;i<(mobile?2:4);i++){const g=new THREE.Group();g.position.set((i%2?1:-1)*(3.3+i*.24),(i-1.5)*1.45,-2.8-i*.55);g.add(new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),new THREE.MeshStandardMaterial({color:i%2?0xb9d4d9:0xc47d5d,metalness:.66,roughness:.31,wireframe:true,transparent:true,opacity:.25})));const o=new THREE.Mesh(new THREE.TorusGeometry(.56,.006,5,64),new THREE.MeshBasicMaterial({color:i%2?0xb9d4d9:0xc47d5d,transparent:true,opacity:.28}));o.rotation.x=.9+i*.2;g.add(o);scene.add(g);satellites.push(g)}
- const base=new Float32Array(count*3),pos=new Float32Array(count*3),phase=new Float32Array(count);for(let i=0;i<count;i++){const k=i*3;base[k]=(Math.random()-.5)*(mobile?12:19);base[k+1]=(Math.random()-.5)*(mobile?8:12);base[k+2]=(Math.random()-.5)*8-1;phase[i]=Math.random()*Math.PI*2}pos.set(base);
- const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xb9d4d9,size:mobile?.036:.045,sizeAttenuation:true,transparent:true,opacity:.7,depthWrite:false})));
- const links=[];for(let i=0;i<count;i++){const near=[],x=base[i*3],y=base[i*3+1],z=base[i*3+2];for(let j=i+1;j<count;j++){const dx=x-base[j*3],dy=y-base[j*3+1],dz=z-base[j*3+2],d=dx*dx+dy*dy+dz*dz;if(d<3.8)near.push([d,j])}near.sort((x,y)=>x[0]-y[0]);near.slice(0,2).forEach(v=>links.push([i,v[1]]))}
- const lp=new Float32Array(links.length*6),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x82aebd,transparent:true,opacity:mobile?.12:.18,depthWrite:false})));
- const grid=new THREE.GridHelper(32,36,0x466274,0x263e50);grid.position.set(0,-4.1,-2.7);grid.material.transparent=true;grid.material.opacity=.12;scene.add(grid);
- const p={x:0,y:0,tx:0,ty:0};let scroll=0,last=0;const clock=new THREE.Clock();
- function draw(t){p.x+=(p.tx-p.x)*.035;p.y+=(p.ty-p.y)*.035;coreGroup.position.x=(coarse?-.25:-2.15)+p.x*.5;coreGroup.position.y=.25+p.y*.32;core.rotation.y=t*.11+p.x*.28;core.rotation.x=Math.sin(t*.16)*.13+p.y*.22;inner.rotation.y=-t*.18;inner.rotation.x=t*.09;rc.rotation.z=.34+t*.12;ri.rotation.y=1.1+t*.08;
- dots.forEach((d,i)=>{const v=t*(.18+i*.025)+i*Math.PI*.5;d.position.set(Math.cos(v)*1.62,Math.sin(v*1.12)*.64,Math.sin(v)*1.1)});
- satellites.forEach((g,i)=>{g.rotation.x=t*(.06+i*.009);g.rotation.y=t*(i%2?.11:-.09);g.position.y=(i-1.5)*1.45+Math.sin(t*.35+i)*.12});
- for(let i=0;i<count;i++){const k=i*3,v=phase[i];pos[k]=base[k]+Math.sin(t*.18+v)*.07+p.x*(.22+(i%7)*.012);pos[k+1]=base[k+1]+Math.cos(t*.16+v)*.065-p.y*.16;pos[k+2]=base[k+2]+Math.sin(t*.13+v*1.4)*.08}pg.attributes.position.needsUpdate=true;
- for(let i=0;i<links.length;i++){const [x,y]=links[i],o=i*6,u=x*3,v=y*3;lp[o]=pos[u];lp[o+1]=pos[u+1];lp[o+2]=pos[u+2];lp[o+3]=pos[v];lp[o+4]=pos[v+1];lp[o+5]=pos[v+2]}lg.attributes.position.needsUpdate=true;
- camera.position.x+=(p.x*.62-camera.position.x)*.025;camera.position.y+=(p.y*.34-scroll*.22-camera.position.y)*.025;camera.lookAt(0,0,-.6);renderer.render(scene,camera)}
- function animate(now){if(document.hidden||now-last<interval)return;last=now;draw(clock.getElapsedTime())}
- function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.15:1.5));renderer.setSize(innerWidth,innerHeight,false);if(reduced)draw(0)}
- addEventListener('resize',resize,{passive:true});addEventListener('pointermove',e=>{if(!reduced&&!coarse){p.tx=e.clientX/innerWidth*2-1;p.ty=-((e.clientY/innerHeight)*2-1)}},{passive:true});
- addEventListener('scroll',()=>{scroll=Math.min(1,Math.max(0,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)renderer.setAnimationLoop(null);else if(!reduced){clock.start();renderer.setAnimationLoop(animate)}else draw(0)});
- if(reduced)draw(0);else renderer.setAnimationLoop(animate);
+// OGL 1.0.11 shader field. A CSS gradient remains as the no-WebGL fallback.
+(async () => {
+  const stage = document.getElementById('horus-scene-stage');
+  const canvas = document.getElementById('horus-scene');
+  if (!stage || !canvas) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  try {
+    const ogl = await import('https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js');
+    const Renderer = ogl.Renderer, Program = ogl.Program, Mesh = ogl.Mesh, Triangle = ogl.Triangle, Vec2 = ogl.Vec2;
+    const renderer = new Renderer({
+      canvas: canvas,
+      alpha: true,
+      antialias: false,
+      dpr: Math.min(window.devicePixelRatio || 1, coarsePointer ? 1 : 1.35),
+      powerPreference: 'low-power'
+    });
+    const gl = renderer.gl;
+    gl.clearColor(0, 0, 0, 0);
+
+    const vertex = [
+      'attribute vec2 position;',
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vUv = position * 0.5 + 0.5;',
+      '  gl_Position = vec4(position, 0.0, 1.0);',
+      '}'
+    ].join('\n');
+
+    const fragment = [
+      'precision highp float;',
+      'varying vec2 vUv;',
+      'uniform vec2 uResolution;',
+      'uniform vec2 uPointer;',
+      'uniform float uTime;',
+      'uniform float uScroll;',
+      'float hash21(vec2 p) {',
+      '  p = fract(p * vec2(123.34, 456.21));',
+      '  p += dot(p, p + 45.32);',
+      '  return fract(p.x * p.y);',
+      '}',
+      'float noise(vec2 p) {',
+      '  vec2 i = floor(p);',
+      '  vec2 f = fract(p);',
+      '  f = f * f * (3.0 - 2.0 * f);',
+      '  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);',
+      '}',
+      'float fbm(vec2 p) {',
+      '  float value = 0.0;',
+      '  float amplitude = 0.5;',
+      '  for (int i = 0; i < 4; i++) { value += noise(p) * amplitude; p *= 2.02; amplitude *= 0.5; }',
+      '  return value;',
+      '}',
+      'void main() {',
+      '  float aspect = uResolution.x / max(1.0, uResolution.y);',
+      '  vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);',
+      '  vec2 pointer = (uPointer - 0.5) * vec2(aspect, 1.0);',
+      '  float time = uTime * 0.075 + uScroll * 0.42;',
+      '  float n1 = fbm(p * 1.25 + vec2(time, -time * 0.68));',
+      '  float n2 = fbm(p * 2.1 + vec2(-time * 0.48, time * 0.58) + n1);',
+      '  vec2 warp = p + 0.19 * vec2(fbm(p * 1.45 + n2 + time * 0.22), fbm(p * 1.7 - n1 - time * 0.17));',
+      '  float pointerField = exp(-length(p - pointer) * 2.2);',
+      '  warp += (pointer - p) * pointerField * 0.13;',
+      '  float fluid = fbm(warp * 2.25 + vec2(time * 0.18, -time * 0.12));',
+      '  float copperGlow = exp(-length(warp - vec2(-0.45, 0.18)) * 2.7);',
+      '  float iceGlow = exp(-length(warp - vec2(0.48, -0.22)) * 2.4);',
+      '  float horizon = smoothstep(-0.62, 0.52, warp.y + (fluid - 0.5) * 0.45);',
+      '  vec3 navy = vec3(0.055, 0.085, 0.145);',
+      '  vec3 deep = vec3(0.075, 0.13, 0.19);',
+      '  vec3 copper = vec3(0.38, 0.19, 0.14);',
+      '  vec3 ice = vec3(0.22, 0.38, 0.42);',
+      '  vec3 color = mix(navy, deep, horizon * 0.58 + fluid * 0.16);',
+      '  color += copper * copperGlow * (0.18 + fluid * 0.12);',
+      '  color += ice * iceGlow * (0.19 + fluid * 0.10);',
+      '  color += vec3(0.10, 0.15, 0.18) * pointerField * 0.12;',
+      '  float vignette = smoothstep(1.35, 0.18, length(p * vec2(0.78, 0.9)));',
+      '  color *= 0.78 + vignette * 0.22;',
+      '  color += (hash21(vUv * uResolution + uTime) - 0.5) * 0.007;',
+      '  gl_FragColor = vec4(color, 0.78);',
+      '}'
+    ].join('\n');
+
+    const pointer = new Vec2(0.5, 0.5);
+    const program = new Program(gl, {
+      vertex: vertex,
+      fragment: fragment,
+      transparent: true,
+      uniforms: {
+        uResolution: { value: new Vec2(1, 1) },
+        uPointer: { value: pointer },
+        uTime: { value: 0 },
+        uScroll: { value: 0 }
+      }
+    });
+    const mesh = new Mesh(gl, { geometry: new Triangle(gl), program: program });
+    const updateSize = () => {
+      const width = Math.max(1, window.innerWidth);
+      const height = Math.max(1, window.innerHeight);
+      renderer.setSize(width, height);
+      program.uniforms.uResolution.value.set(width, height);
+    };
+    updateSize();
+    window.addEventListener('resize', updateSize, { passive: true });
+
+    let scrollRatio = 0;
+    let lastFrame = 0;
+    let frameId = 0;
+    const frameInterval = coarsePointer ? 1000 / 24 : 1000 / 32;
+    const renderFrame = (now) => {
+      frameId = requestAnimationFrame(renderFrame);
+      if (document.hidden || now - lastFrame < frameInterval) return;
+      lastFrame = now;
+      program.uniforms.uTime.value = reducedMotion ? 0 : now * 0.001;
+      program.uniforms.uScroll.value = scrollRatio;
+      renderer.render({ scene: mesh });
+      if (reducedMotion) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
+    window.addEventListener('scroll', () => {
+      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollRatio = Math.min(1, Math.max(0, window.scrollY / range));
+    }, { passive: true });
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      pointer.set(event.clientX / Math.max(1, window.innerWidth), 1 - event.clientY / Math.max(1, window.innerHeight));
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !frameId) frameId = requestAnimationFrame(renderFrame);
+    });
+    frameId = requestAnimationFrame(renderFrame);
+  } catch (error) {
+    stage.classList.add('scene-fallback');
+    canvas.hidden = true;
+    console.warn('HORUS shader scene fallback:', error);
+  }
 })();

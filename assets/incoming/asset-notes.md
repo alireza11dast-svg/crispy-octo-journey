@@ -1,18 +1,20 @@
 # Founder biography image intake
 
-The following filenames and descriptions were supplied by the project owner. These are intake notes only; the original binary image files have not yet been received in the repository.
+All six original PNG files were uploaded to this folder and visually inspected. Their source files remain unchanged here. Working display aliases are created under `assets/founder/` so the page can use clear, stable filenames.
 
-| Expected filename | Owner's description | Intended handling |
+| Original upload | Display alias | Intended placement |
 |---|---|---|
-| `ChatGPT Image Dec 19, 2026, 05_36_18 AM` | Includes all scenes and all shots | Reference/contact sheet; inspect and identify individual shots |
-| `ChatGPT Image Dec 19, 2026, 05_36_14 AM` | Includes all scenes and all shots | Reference/contact sheet; inspect and identify individual shots |
-| `ChatGPT Image Dec 19, 2026, 05_36_06 AM` | Mirror selfie in black clothing with Nike logo | Personal portrait candidate; preserve face and original appearance |
-| `ChatGPT Image Dec 19, 2026, 05_35_52 AM` | Photo with a billiards cue in hand | Personal/lifestyle photo candidate; placement depends on page narrative |
-| `ChatGPT Image Dec 19, 2026, 05_35_45 AM` | All shots in one image | Reference/contact sheet; do not use as a final standalone portrait without review |
+| `ChatGPT Image Dec 19, 2026, 05_35_35 AM.png` | `portrait-composition-01.png` | Founder image gallery, full composition |
+| `ChatGPT Image Dec 19, 2026, 05_35_45 AM.png` | `portrait-composition-02.png` | Founder image gallery, full composition |
+| `ChatGPT Image Dec 19, 2026, 05_35_52 AM.png` | `portrait-billiards.png` | Secondary founder image in sticky portrait layout |
+| `ChatGPT Image Dec 19, 2026, 05_36_06 AM.png` | `portrait-mirror.png` | Main founder portrait |
+| `ChatGPT Image Dec 19, 2026, 05_36_14 AM.png` | `portrait-scenes-01.png` | Founder image gallery, scene board |
+| `ChatGPT Image Dec 19, 2026, 05_36_18 AM.png` | `portrait-scenes-02.png` | Founder image gallery, scene board |
 
-## Status
+## Handling rules
 
-- Descriptions recorded.
-- Original image files: not yet uploaded/available.
-- Image inspection and final placement: pending receipt of original files.
-- No face edits or image regeneration are authorized.
+- Original PNG assets are not overwritten or re-encoded.
+- Face pixels are not generated, retouched, or altered; layout uses CSS sizing and positioning only.
+- Multi-shot sheets are displayed as complete compositions, not mislabeled as single portraits.
+- The shader field falls back to a CSS ambient gradient if WebGL or the pinned OGL import is unavailable.
+- Physics cursor is enabled only on fine-pointer devices and is disabled for touch and reduced-motion preferences.
