@@ -60,3 +60,12 @@
 - [ ] Confirm the service descriptions reveal on hover/focus and remain visible on touch layouts.
 - [ ] Confirm the two-column selected-media grid collapses cleanly on mobile.
 - [ ] Review the biography's visual density and content hierarchy before production integration.
+
+## 7. Search and social metadata
+- [ ] The current preview's canonical URL, Open Graph URL, Twitter metadata, and Person/Organization schema URLs all identify the GitHub Pages preview.
+- [ ] `robots.txt` permits crawling and references the matching sitemap.
+- [ ] `sitemap.xml` contains the current canonical preview URL.
+- [ ] Before production promotion, update canonical, Open Graph, Twitter, schema IDs/URLs, social image URLs, and sitemap together to the approved production hostname.
+- [ ] Remove the preview URL from the production sitemap after the production URL is verified.
+- [ ] Confirm the preview and production versions do not compete as duplicate canonical pages.
+
