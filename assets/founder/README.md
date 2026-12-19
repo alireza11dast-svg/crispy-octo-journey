@@ -1,10 +1,12 @@
 # Founder image assets
 
-These files are direct Git blob copies of the original PNG uploads in `assets/incoming/`. They keep the same image bytes and are not retouched or recompressed.
+The active founder gallery uses four individual portraits in a single interactive frame:
 
-- `portrait-mirror.png`: main single portrait used in the sticky founder panel.
-- `portrait-billiards.png`: second portrait used as a floating supporting frame.
-- `portrait-composition-01.png` and `portrait-composition-02.png`: complete multi-shot compositions.
-- `portrait-scenes-01.png` and `portrait-scenes-02.png`: complete scene boards.
+- Three newly supplied portrait PNGs from `assets/incoming/`.
+- One earlier mirror portrait, `portrait-mirror.png`, as an archive frame.
 
-The display aliases make the HTML paths readable while the incoming originals remain available as the source of truth.
+The three new PNGs and the mirror portrait contain genuine alpha transparency. Their original pixels, face details, clothing and proportions are preserved. Website depth is created non-destructively with CSS 3D transforms, lighting layers and shadows.
+
+`portrait-billiards.png` is retained as an archived source, but is not displayed because its checkerboard background is baked into the RGB image and the PNG has no alpha channel. It needs a proper cutout before it can join the pop-out gallery.
+
+The former multi-frame compositions and scene boards have been removed from the preview deployment. The standalone visual-lab page has also been retired: the liquid-metal WebGL scene now belongs to the original site-wide background.
