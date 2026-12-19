@@ -30,8 +30,12 @@ jobs:
           test -s scene.js
           test -s layout-polish.css
           test -s tests/browser-audit.mjs
+          test -s tests/lighthouse-summary.mjs
+          test -s docs/release-checklist.md
           node --check script.js
           node --check scene.js
+          node --check tests/browser-audit.mjs
+          node --check tests/lighthouse-summary.mjs
           test -s tests/founder-experience.test.mjs
           node tests/founder-experience.test.mjs
           python3 - <<'PY'
