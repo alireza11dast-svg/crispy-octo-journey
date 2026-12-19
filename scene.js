@@ -219,16 +219,17 @@
         // Broad, readable metallic lighting: preserve the sculpted liquid surface
         // while avoiding the near-black result of narrow specular-only highlights.
         vec3 ambientMetal = mix(vec3(0.035, 0.075, 0.085), vec3(0.12, 0.19, 0.20), heightMask);
-        vec3 color = ambientMetal * (0.72 + ndl1 * 0.22 + ndl2 * 0.14);
+        vec3 color = ambientMetal * (0.78 + ndl1 * 0.24 + ndl2 * 0.16);
         color += graphite * (0.16 + heightMask * 0.12);
-        color += copper * (spec1 * 1.48 + ndl1 * 0.19);
-        color += teal * (spec2 * 1.52 + ndl2 * 0.21);
-        color += pearl * (spec3 * 1.12 + fresnel * 0.24);
+        // Wider diffuse reflections keep copper and teal readable beyond tiny specular points.
+        color += copper * (0.10 + spec1 * 1.42 + ndl1 * 0.29);
+        color += teal * (0.08 + spec2 * 1.38 + ndl2 * 0.25);
+        color += pearl * (spec3 * 1.15 + fresnel * 0.30);
 
         float foldedLine = pow(1.0 - abs(sin(vUv.x * 21.0 + vUv.y * 13.0 + vHeight * 17.0 + uTime * 0.07)), 18.0);
         float broadRidge = smoothstep(0.36, 0.82, vRidge) * (0.42 + 0.58 * heightMask);
         vec3 alloy = mix(teal, copper, smoothstep(-0.42, 0.58, N.x + N.y * 0.30));
-        color += alloy * (0.10 + broadRidge * 0.26);
+        color += alloy * (0.15 + broadRidge * 0.34);
         color += reflection * foldedLine * 0.16;
         float brushed = 0.5 + 0.5 * sin(vUv.x * 410.0 + vUv.y * 165.0 + vHeight * 19.0);
         color += vec3(0.20, 0.24, 0.23) * brushed * 0.022;
