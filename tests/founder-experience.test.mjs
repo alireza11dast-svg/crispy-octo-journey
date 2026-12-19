@@ -15,6 +15,8 @@ const portraits = [
 
 assert.match(html, /id="horus-scene-stage"/, 'one global site background layer exists');
 assert.match(html, /id="horus-scene"/, 'global WebGL canvas exists');
+assert.match(html, /id="horus-scene-status" role="status" aria-live="polite"/, 'accessible renderer status exists');
+assert.match(html, /id="sound-toggle"[^>]*aria-pressed="false"/, 'sound toggle exposes its initial pressed state');
 assert.match(html, /id="founder"/, 'founder section exists');
 assert.match(html, /data-portrait-gallery/, 'one founder portrait gallery is embedded');
 assert.match(html, /class="portrait-portal"/, 'the 3D circular portrait portal exists');
@@ -43,6 +45,7 @@ assert.match(css, /drop-shadow\(0 28px 25px/, 'portrait has non-destructive dept
 assert.match(css, /rotateX\(var\(--frame-tilt-y/, 'portrait frame reacts with 3D tilt');
 
 assert.match(script, /AudioContext/, 'sound uses the native Web Audio API');
+assert.match(script, /setAttribute\('aria-pressed', String\(soundEnabled\)\)/, 'sound toggle announces its active state accessibly');
 assert.match(script, /let soundEnabled = false/, 'sound is off by default');
 assert.match(script, /setFounderPortrait/, 'portrait controls are synchronized');
 assert.match(script, /data-portrait-prev/, 'previous portrait control is wired');
@@ -59,6 +62,8 @@ assert.match(scene, /surfaceHeight/, 'surface vertices are displaced by a proced
 assert.match(scene, /webglcontextlost/, 'WebGL context loss is handled');
 assert.match(scene, /scene-fallback/, 'a fallback background exists');
 assert.match(scene, /renderState = 'active'/, 'global 3D background exposes verified render state');
-assert.match(scene, /renderState = 'fallback'/, 'global 3D fallback exposes its state');
+assert.match(scene, /setRenderState\('fallback'/, 'global 3D fallback exposes its state');
+assert.match(scene, /setRenderState\('active'/, 'global 3D renderer exposes its active state');
+assert.match(scene, /horus-scene-status/, 'renderer status is announced to assistive technology');
 
 console.log('HORUS unified founder experience: all integration, interaction, asset, audio, and 3D checks passed.');
