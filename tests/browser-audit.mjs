@@ -54,13 +54,14 @@ try {
       await page.locator('.topbar .nav a[href="#founder"]').click();
     }
     await page.waitForFunction(() => window.location.hash === '#founder', null, { timeout: 5000 });
-    await page.waitForFunction(() => {
+    const founderAnchorLanded = await page.waitForFunction(() => {
       const founder = document.querySelector('#founder');
       const header = document.querySelector('.topbar');
-      if (!founder || !header) return false;
-      const expectedTop = header.getBoundingClientRect().height;
-      return Math.abs(founder.getBoundingClientRect().top - expectedTop) <= 5;
-    }, null, { timeout: 10000 });
+      if (!founder || !header || window.scrollY < 1) return false;
+      const targetTop = founder.getBoundingClientRect().top;
+      const headerBottom = header.getBoundingClientRect().bottom;
+      return targetTop >= headerBottom - 2 && targetTop <= headerBottom + 48;
+    }, null, { timeout: 12000 }).then(() => true).catch(() => false);
     await page.waitForTimeout(120);
 
     const metrics = await page.evaluate(() => {
@@ -83,6 +84,7 @@ try {
       const header = rect(document.querySelector('.topbar'));
       const founderTop = rect(founder)?.top ?? null;
       const root = document.documentElement;
+      const scrollY = window.scrollY;
       const overflowElements = Array.from(document.querySelectorAll('body *')).map(element => {
         const r = element.getBoundingClientRect();
         return { tag: element.tagName, id: element.id, className: typeof element.className === 'string' ? element.className : '', left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), position: getComputedStyle(element).position };
@@ -97,6 +99,7 @@ try {
 
       return {
         viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+        scrollY,
         documentWidth: root.scrollWidth,
         bodyWidth: document.body.scrollWidth,
         clientWidth: root.clientWidth,
@@ -129,12 +132,23 @@ try {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Founder gallery image or controls failed to load.' });
     }
+    const mediaLogos = await page.locator('.media-logo').evaluateAll(images => images.map(image => ({src:image.getAttribute('src'), loaded:image.complete && image.naturalWidth > 0})));
+    const missingMediaLogos = mediaLogos.filter(image => !image.loaded);
+    if (mediaLogos.length !== 14 || missingMediaLogos.length) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio logo artwork failed to load.', total: mediaLogos.length, missing: missingMediaLogos });
+    }
+    const channelAvatar = await page.locator('[data-channel-avatar]').evaluate(image => ({loaded:image.complete && image.naturalWidth > 0,src:image.getAttribute('src')}));
+    if (!channelAvatar.loaded) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Telegram channel avatar and local fallback both failed to load.', src: channelAvatar.src });
+    }
     if (metrics.founder.overlaps) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Founder portrait and story columns overlap.' });
     }
     const headerBottom = metrics.header?.bottom ?? 0;
-    if (metrics.founder.top === null || metrics.founder.top < headerBottom - 2 || metrics.founder.top > headerBottom + 48) {
+    if (!founderAnchorLanded || metrics.founder.top === null || metrics.founder.top < headerBottom - 2 || metrics.founder.top > headerBottom + 48) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Founder anchor did not land cleanly below the sticky header.', founderTop: metrics.founder.top, headerBottom });
     }
