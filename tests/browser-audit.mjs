@@ -20,12 +20,13 @@ let failed = false;
 
 try {
   for (const viewport of viewports) {
-    const page = await browser.newPage({
+    const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       deviceScaleFactor: 1,
       isMobile: viewport.isMobile,
       hasTouch: viewport.hasTouch
     });
+    const page = await context.newPage();
 
     page.on('pageerror', error => report.pageErrors.push({ viewport: viewport.name, message: error.message }));
     await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -170,7 +171,7 @@ try {
     }
 
     report.viewports.push({ name: viewport.name, metrics });
-    await page.close();
+    await context.close();
   }
 } finally {
   await browser.close();
