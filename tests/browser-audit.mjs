@@ -68,28 +68,38 @@ try {
       const canvasHidden = await page.screenshot({ type: 'png', animations: 'disabled' });
       await hideCanvasStyle.evaluate(element => element.remove());
       const visiblePng = PNG.sync.read(visibleCanvas);
+      const canvasOnlyStyle = await page.addStyleTag({ content: '#horus-scene{visibility:hidden!important}' });
+      await page.waitForTimeout(80);
+      const canvasHiddenOnly = await page.screenshot({ type: 'png', animations: 'disabled' });
+      await canvasOnlyStyle.evaluate(element => element.remove());
+      const canvasPng = PNG.sync.read(canvasHiddenOnly);
       const hiddenPng = PNG.sync.read(canvasHidden);
-      let changedPixels = 0;
-      let totalPixels = 0;
-      const stride = 4;
-      for (let y = 0; y < visiblePng.height; y += 3) {
-        for (let x = 0; x < visiblePng.width; x += 3) {
-          const offset = (y * visiblePng.width + x) * stride;
-          const difference = Math.abs(visiblePng.data[offset] - hiddenPng.data[offset]) +
-            Math.abs(visiblePng.data[offset + 1] - hiddenPng.data[offset + 1]) +
-            Math.abs(visiblePng.data[offset + 2] - hiddenPng.data[offset + 2]);
-          if (difference > 18) changedPixels++;
-          totalPixels++;
+      const measurePixelDifference = (left, right) => {
+        let changedPixels = 0;
+        let totalPixels = 0;
+        const stride = 4;
+        for (let y = 0; y < left.height; y += 3) {
+          for (let x = 0; x < left.width; x += 3) {
+            const offset = (y * left.width + x) * stride;
+            const difference = Math.abs(left.data[offset] - right.data[offset]) +
+              Math.abs(left.data[offset + 1] - right.data[offset + 1]) +
+              Math.abs(left.data[offset + 2] - right.data[offset + 2]);
+            if (difference > 18) changedPixels++;
+            totalPixels++;
+          }
         }
-      }
-      const changedRatio = totalPixels ? changedPixels / totalPixels : 0;
-      sceneVisualAudit.changedPixelRatio = Number(changedRatio.toFixed(4));
-      sceneVisualAudit.passed = sceneVisualAudit.passed && changedRatio > 0.015;
+        return totalPixels ? changedPixels / totalPixels : 0;
+      };
+      const stageChangedRatio = measurePixelDifference(visiblePng, hiddenPng);
+      const canvasChangedRatio = measurePixelDifference(visiblePng, canvasPng);
+      sceneVisualAudit.stageChangedPixelRatio = Number(stageChangedRatio.toFixed(4));
+      sceneVisualAudit.canvasChangedPixelRatio = Number(canvasChangedRatio.toFixed(4));
+      sceneVisualAudit.passed = sceneVisualAudit.passed && stageChangedRatio > 0.015 && canvasChangedRatio > 0.005;
       report.sceneVisualAudit = report.sceneVisualAudit || [];
       report.sceneVisualAudit.push({ viewport: viewport.name, ...sceneVisualAudit });
       if (!sceneVisualAudit.passed) {
         failed = true;
-        report.pageErrors.push({ viewport: viewport.name, message: 'Scene stage is present but does not produce enough visible pixel difference over the page background.', sceneVisualAudit });
+        report.pageErrors.push({ viewport: viewport.name, message: 'The background stage or WebGL canvas does not produce enough visible pixel difference over the page.', sceneVisualAudit });
       }
       await page.evaluate(() => document.querySelector('#horus-scene-stage').style.removeProperty('visibility'));
     }
@@ -600,6 +610,8 @@ console.log(JSON.stringify({
     viewport: item.viewport,
     violations: item.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
   })),
+  sceneVisualAudit: report.sceneVisualAudit,
+  parallaxAudit: report.parallaxAudit,
   pageErrors: report.pageErrors
 }, null, 2));
 
