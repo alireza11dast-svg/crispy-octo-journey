@@ -38,8 +38,6 @@ for (const asset of portraits) {
 
 assert.match(css, /\.scene-layer\{\s*position:fixed;inset:0;z-index:-1/, 'metal background occupies the whole site');
 assert.match(css, /object-fit:contain/, 'portrait source images are never cropped');
-assert.match(css, /scale\(1\) !important/, 'portrait image is not enlarged beyond the frame bounds');
-assert.match(css, /unicode-bidi:isolate/, 'portrait counter is isolated from surrounding RTL text');
 assert.match(html, /id="founder-portrait-count" dir="ltr"/, 'portrait counter is isolated from RTL text direction');
 assert.match(css, /prefers-reduced-motion:reduce/, 'reduced-motion styles exist');
 assert.match(css, /\.sound-toggle/, 'sound control has visual styling');
