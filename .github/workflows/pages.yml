@@ -28,6 +28,8 @@ jobs:
           test -s style.css
           test -s script.js
           test -s scene.js
+          test -s layout-polish.css
+          test -s tests/browser-audit.mjs
           node --check script.js
           node --check scene.js
           test -s tests/founder-experience.test.mjs
@@ -49,7 +51,7 @@ jobs:
                       self.ids.add(attrs['id'])
                   for key in ('src', 'href'):
                       value = attrs.get(key, '')
-                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js')):
+                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js', 'layout-polish.css')):
                           self.refs.append(value.split('#')[0].split('?')[0])
                       if key == 'href' and value.startswith('#'):
                           self.anchors.append(value[1:])
@@ -109,3 +111,25 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Set up Node.js for browser QA
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser QA dependencies
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund --save-dev playwright@1.66.1 @axe-core/playwright@4.14.1
+      - name: Install Chromium for responsive QA
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop, tablet, mobile and accessibility checks
+        env:
+          HORUS_BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node tests/browser-audit.mjs
+      - name: Upload responsive QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horus-responsive-browser-audit
+          path: artifacts/
+          if-no-files-found: ignore
