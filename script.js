@@ -266,6 +266,17 @@
     revealTargets.forEach((element) => element.classList.add('visible'));
   }
 
+  // Use the real public Telegram avatar first, with a local HORUS mark if Telegram's CDN is unavailable.
+  document.querySelectorAll('[data-channel-avatar]').forEach((avatar) => {
+    avatar.addEventListener('error', () => {
+      const fallback = avatar.getAttribute('data-fallback');
+      if (fallback && !avatar.dataset.fallbackUsed) {
+        avatar.dataset.fallbackUsed = 'true';
+        avatar.src = fallback;
+      }
+    }, { once: true });
+  });
+
   // Telegram media is loaded only after an explicit click, keeping initial page weight low.
   document.querySelectorAll('.media-load[data-telegram-post]').forEach((button) => {
     button.addEventListener('click', () => {
