@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { PNG } from 'pngjs';
 
 const baseURL = process.env.HORUS_BASE_URL || 'https://alireza11dast-svg.github.io/crispy-octo-journey/';
 const artifactDir = 'artifacts';
@@ -38,6 +39,59 @@ try {
       const stage = document.querySelector('#horus-scene-stage');
       return !stage || stage.dataset.renderState !== 'loading';
     }, { timeout: 15000 }).catch(() => {});
+
+    // Verify that the WebGL canvas contributes visible pixels, not merely an "active" status flag.
+    if (viewport.width > 850) {
+      const sceneVisualAudit = await page.evaluate(async () => {
+        const canvas = document.querySelector('#horus-scene');
+        const stage = document.querySelector('#horus-scene-stage');
+        if (!canvas || !stage || stage.dataset.renderState !== 'active' || canvas.hidden) {
+          return { passed: false, reason: 'WebGL scene is not active and visible in the DOM.' };
+        }
+        const style = getComputedStyle(canvas);
+        const rect = canvas.getBoundingClientRect();
+        return {
+          passed: style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number.parseFloat(style.opacity) >= 0.85 && rect.width >= innerWidth - 2 &&
+            rect.height >= innerHeight - 2,
+          opacity: style.opacity,
+          display: style.display,
+          visibility: style.visibility,
+          blendMode: style.mixBlendMode,
+          rect: { width: rect.width, height: rect.height },
+          stageState: stage.dataset.renderState
+        };
+      });
+      const visibleCanvas = await page.screenshot({ type: 'png', animations: 'disabled' });
+      await page.addStyleTag({ content: '#horus-scene{visibility:hidden!important}' });
+      await page.waitForTimeout(80);
+      const canvasHidden = await page.screenshot({ type: 'png', animations: 'disabled' });
+      const visiblePng = PNG.sync.read(visibleCanvas);
+      const hiddenPng = PNG.sync.read(canvasHidden);
+      let changedPixels = 0;
+      let totalPixels = 0;
+      const stride = 4;
+      for (let y = 0; y < visiblePng.height; y += 3) {
+        for (let x = 0; x < visiblePng.width; x += 3) {
+          const offset = (y * visiblePng.width + x) * stride;
+          const difference = Math.abs(visiblePng.data[offset] - hiddenPng.data[offset]) +
+            Math.abs(visiblePng.data[offset + 1] - hiddenPng.data[offset + 1]) +
+            Math.abs(visiblePng.data[offset + 2] - hiddenPng.data[offset + 2]);
+          if (difference > 18) changedPixels++;
+          totalPixels++;
+        }
+      }
+      const changedRatio = totalPixels ? changedPixels / totalPixels : 0;
+      sceneVisualAudit.changedPixelRatio = Number(changedRatio.toFixed(4));
+      sceneVisualAudit.passed = sceneVisualAudit.passed && changedRatio > 0.015;
+      report.sceneVisualAudit = report.sceneVisualAudit || [];
+      report.sceneVisualAudit.push({ viewport: viewport.name, ...sceneVisualAudit });
+      if (!sceneVisualAudit.passed) {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'WebGL reports active but does not produce enough visible pixel difference over the background.', sceneVisualAudit });
+      }
+      await page.evaluate(() => document.querySelector('#horus-scene').style.removeProperty('visibility'));
+    }
     // Load the portfolio identity assets intentionally so the audit checks the images, not merely their HTML references.
     await page.locator('#work').scrollIntoViewIfNeeded();
     await page.evaluate(() => {
