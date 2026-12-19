@@ -341,7 +341,7 @@
     portalMesh.rotation.z = -0.22;
 
     const founderFrame = document.getElementById('founder-portrait-frame');
-    const updatePortraitPortal = (now = 0) => {
+    const updatePortraitPortal = () => {
       if (!founderFrame) {
         portalUniforms.uOpacity.value = 0;
         return;
@@ -362,8 +362,8 @@
       const diameter = Math.max(0, rect.width * 0.94) * worldPerPixel;
       const scale = diameter * 0.5;
       portalMesh.scale.set(scale, scale, scale);
-      portalMesh.rotation.x = 0.22 + Math.sin(now * 0.00017) * 0.025;
-      portalMesh.rotation.z = -0.22 + Math.sin(now * 0.00013) * 0.035;
+      portalMesh.rotation.x = 0.22;
+      portalMesh.rotation.z = -0.22;
       portalUniforms.uOpacity.value = Math.min(0.86, visibility * 0.86);
     };
 
@@ -374,6 +374,7 @@
       camera.perspective({ aspect: width / height, fov: coarsePointer ? 44 : 38, near: 0.1, far: 80 });
       const dpr = Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.15 : 1.65);
       uniforms.uResolution.value.set(width * dpr, height * dpr);
+      updatePortraitPortal();
       if (reducedMotion) renderer.render({ scene, camera });
     };
     resize();
@@ -387,6 +388,7 @@
     const updateScroll = () => {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       scrollRatio = Math.min(1, Math.max(0, window.scrollY / max));
+      updatePortraitPortal();
     };
     updateScroll();
     window.addEventListener('scroll', updateScroll, { passive: true });
@@ -410,6 +412,9 @@
       if (document.hidden || now - lastFrame < frameInterval) return;
       lastFrame = now;
       uniforms.uTime.value = now * 0.001;
+      portalUniforms.uTime.value = now * 0.001;
+      portalMesh.rotation.x = 0.22 + Math.sin(now * 0.00017) * 0.025;
+      portalMesh.rotation.z = -0.22 + Math.sin(now * 0.00013) * 0.035;
       uniforms.uScroll.value = scrollRatio;
       const pointerX = uniforms.uPointer.value.x + (pointer.x - uniforms.uPointer.value.x) * 0.055;
       const pointerY = uniforms.uPointer.value.y + (pointer.y - uniforms.uPointer.value.y) * 0.055;
