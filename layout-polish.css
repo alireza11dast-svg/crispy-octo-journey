@@ -431,3 +431,83 @@ body > footer { position: relative; z-index: 1; }
     height: 36px;
   }
 }
+
+
+/* HORUS portal labels, glyph controls and contrast polish */
+.portrait-stage-top {
+  left: 20px;
+  right: 20px;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 18px;
+  white-space: nowrap;
+}
+.portrait-stage-top > span:first-child {
+  min-width: 0;
+  padding: 5px 9px;
+  border: 1px solid rgba(169,210,207,.15);
+  border-radius: 999px;
+  background: rgba(6,12,17,.74);
+  color: rgba(220,232,225,.82);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.portrait-stage-top > span:last-child {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(196,125,93,.25);
+  border-radius: 999px;
+  background: rgba(6,12,17,.82);
+  color: #f0d7c8;
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.portrait-stage-top b { padding: 0 4px; }
+
+.portrait-arrow {
+  font-size: 0 !important;
+  color: #d3e2dd;
+}
+.portrait-chevron {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+}
+.portrait-chevron-next { transform: rotate(-45deg); }
+.portrait-chevron-prev { transform: rotate(135deg); }
+
+.portrait-tab {
+  color: rgba(220,232,225,.82);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.portrait-tab.is-active {
+  color: #fff7ee;
+  border-color: rgba(196,125,93,.65);
+}
+
+@media (max-width: 600px) {
+  .portrait-stage-top {
+    left: 13px;
+    right: 13px;
+    column-gap: 10px;
+  }
+  .portrait-stage-top > span:first-child {
+    max-width: 58%;
+    font-size: 7px;
+    letter-spacing: 1px;
+    padding: 4px 7px;
+  }
+  .portrait-stage-top > span:last-child {
+    font-size: 8px;
+    padding: 4px 7px;
+  }
+  .portrait-chevron { width: 7px; height: 7px; }
+}
