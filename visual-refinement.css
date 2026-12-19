@@ -125,3 +125,42 @@ a:hover,.nav a:hover{color:var(--horus-jade-strong)!important}
   .persistent-founder-mini{width:68px!important;box-shadow:0 8px 22px rgba(0,0,0,.4)!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* HORUS premium dark textile backdrop: static grain, no WebGL or perpetual background animation. */
+body{background:#081211!important}
+.scene-layer{
+  background:
+    radial-gradient(ellipse 62% 62% at 18% 22%,rgba(20,78,62,.24),transparent 74%),
+    radial-gradient(ellipse 54% 60% at 84% 74%,rgba(116,76,43,.12),transparent 76%),
+    #081211!important;
+}
+.scene-layer canvas{opacity:.92!important;mix-blend-mode:normal!important}
+.scene-layer:before{
+  animation:none!important;
+  transform:translate3d(var(--horus-shift-x,0px),var(--horus-shift-y,0px),0);
+  background:
+    radial-gradient(ellipse 42% 34% at var(--horus-pointer-x,50%) var(--horus-pointer-y,38%),rgba(163,205,177,.10),transparent 76%),
+    radial-gradient(ellipse 48% 42% at 22% 30%,rgba(29,102,79,.12),transparent 74%);
+}
+.scene-layer:after{
+  animation:none!important;
+  transform:translate3d(var(--horus-inverse-shift-x,0px),calc(var(--horus-scroll-shift,0px)*-.18),0);
+  background-image:
+    url("assets/horus-mark.svg"),
+    repeating-linear-gradient(0deg,transparent 0 63px,rgba(191,211,194,.022) 64px,transparent 65px),
+    repeating-linear-gradient(90deg,transparent 0 63px,rgba(191,211,194,.018) 64px,transparent 65px);
+  background-size:clamp(190px,27vw,350px) auto,64px 64px,64px 64px;
+  background-position:8% 22%,0 0,0 0;
+  background-repeat:no-repeat,repeat,repeat;
+  opacity:.22;
+  mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.68) 44%,transparent 90%);
+}
+.scene-vignette{
+  background:
+    linear-gradient(90deg,rgba(5,13,12,.06),rgba(5,13,12,.12) 48%,rgba(5,13,12,.28)),
+    linear-gradient(180deg,rgba(5,13,12,.18),transparent 28%,rgba(5,13,12,.34))!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-layer:before,.scene-layer:after{animation:none!important}
+}
