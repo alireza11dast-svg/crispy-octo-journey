@@ -74,26 +74,16 @@ assert.match(script, /portraitSlides.length\)\.padStart/, 'portrait counter uses
 assert.match(script, /--subject-x/, 'portrait layer reacts to pointer movement');
 assert.doesNotMatch(script, /gallery-card/, 'old portrait gallery behavior is removed');
 
-assert.match(scene, /ogl@1\.0\.11/, 'OGL version is pinned');
-assert.match(scene, /new Geometry/, 'surface uses real indexed 3D geometry');
-assert.match(scene, /makeTorusGeometry/, 'portrait halo uses a real 3D torus mesh');
-assert.match(scene, /majorSegments = 192, tubeSegments = 40, majorRadius = 1\.0, tubeRadius = 0\.036/, 'metal halo uses a smooth high-resolution physical tube profile');
-assert.match(scene, /Math\.min\(0\.94, visibility \* 0\.94\)/, 'metal halo opacity is visible while the founder frame is on screen');
-assert.match(scene, /portalMesh\.scale\.set/, '3D halo follows the portrait frame dimensions');
-assert.match(scene, /portalMesh\.position\.x/, '3D halo follows the portrait frame horizontal position');
-assert.match(scene, /portalUniforms\.uOpacity/, '3D halo fades with founder frame visibility');
-assert.match(scene, /portalMesh\.rotation\.z/, '3D halo has subtle independent motion');
-assert.match(scene, /updatePortraitPortal\(\)/, '3D halo updates on scroll and resize');
-assert.match(scene, /new Camera/, '3D scene uses perspective camera');
-assert.match(scene, /surfaceHeight/, 'surface vertices are displaced by a procedural height field');
-assert.match(scene, /webglcontextlost/, 'WebGL context loss is handled');
-assert.match(scene, /scene-fallback/, 'a fallback background exists');
-assert.match(scene, /setRenderState\('active'/, 'global 3D background exposes verified render state');
-assert.match(scene, /setRenderState\('fallback'/, 'global 3D fallback exposes its state');
-assert.match(scene, /setRenderState\('active'/, 'global 3D renderer exposes its active state');
-assert.match(scene, /horus-scene-status/, 'renderer status is announced to assistive technology');
+assert.match(scene, /getContext\('2d'/, 'background uses a lightweight 2D canvas rather than WebGL');
+assert.match(scene, /createImageData\(tile\.width, tile\.height\)/, 'fine grain texture is generated from one small reusable tile');
+assert.match(scene, /createPattern\(tile, 'repeat'\)/, 'the texture tile repeats without a large image download');
+assert.match(scene, /createRadialGradient/, 'dark forest and bronze lighting is layered');
+assert.match(scene, /setRenderState\('active'/, 'textured background exposes a verified active state');
+assert.match(scene, /setRenderState\('fallback'/, 'a CSS fallback background exists');
+assert.match(scene, /horus-scene-status/, 'background status is announced accessibly');
+assert.doesNotMatch(scene, /webgl2|ogl@|requestAnimationFrame\(renderFrame\)/, 'background avoids WebGL and a perpetual render loop');
 
-console.log('HORUS unified founder experience: all integration, interaction, asset, audio, and 3D checks passed.');
+console.log('HORUS unified founder experience: integration, interaction, assets, audio, and lightweight textured background checks passed.');
 
 assert.ok(layout.includes('scale(1) !important'), 'portrait image is not enlarged beyond the frame bounds');
 assert.ok(layout.includes('unicode-bidi:isolate'), 'portrait counter is isolated from surrounding RTL text');
@@ -102,8 +92,8 @@ assert.ok(layout.includes('.founder-visual') && layout.includes('position: relat
 assert.ok(layout.includes('.project-index-sticky') && layout.includes('position: relative'), 'project index no longer pins a tall panel');
 assert.ok(layout.includes('@media (max-width: 850px)'), 'tablet and mobile founder layout breakpoint exists');
 assert.ok(layout.includes('@media (prefers-reduced-motion: reduce)'), 'release overrides preserve reduced-motion support');
-assert.ok(scene.includes('const sizeRatio = compact ? 0.82 : tablet ? 0.80 : 0.77'), 'WebGL torus width follows the CSS ring at responsive sizes');
-assert.ok(scene.includes('const centerRatio = compact ? 0.427 : tablet ? 0.438 : 0.439'), 'WebGL torus is vertically aligned with the CSS halo');
+assert.ok(scene.includes('const dpr = Math.min(window.devicePixelRatio || 1, 1.25)'), 'background canvas caps pixel density to control rendering cost');
+assert.ok(scene.includes("window.addEventListener('scroll', updateScroll"), 'background responds to scroll without an animation loop');
 assert.ok(script.includes("portraitGallery.addEventListener('keydown'"), 'portrait gallery supports keyboard navigation');
 assert.ok(script.includes("event.key === 'ArrowRight'"), 'RTL arrow-key navigation is wired');
 
@@ -136,7 +126,7 @@ assert.ok(css.includes('var(--gallery-shift-x,0px)'), 'founder frame consumes ho
 assert.ok(css.includes('var(--gallery-scroll,0deg)'), 'founder frame consumes scroll-linked tilt');
 assert.ok(browserAudit.includes('for (let chapterIndex = 1; chapterIndex <= 3; chapterIndex++)'), 'browser audit verifies narrative chapter portrait synchronization');
 assert.ok(script.includes('const focusFallback = window.setTimeout'), 'mobile destination focus has a reliable fallback');
-assert.ok(scene.includes("const availableContext = canvas.getContext('webgl2'"), 'WebGL is preflighted before OGL renderer construction');
+assert.ok(scene.includes("const context = canvas.getContext('2d'"), 'background uses Canvas 2D and avoids WebGL initialization');
 
 const mediaLogoRefs = [...html.matchAll(/class="media-logo" src="(assets\/media-logos\/[^"]+)"/g)].map(match => match[1]);
 assert.equal(mediaLogoRefs.length, 14, 'all 14 Telegram media cards have one mapped project identity mark');
