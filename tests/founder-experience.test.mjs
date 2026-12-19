@@ -82,6 +82,9 @@ assert.match(scene, /horus-scene-status/, 'renderer status is announced to assis
 console.log('HORUS unified founder experience: all integration, interaction, asset, audio, and 3D checks passed.');
 
 const layout = readFileSync('layout-polish.css', 'utf8');
+assert.ok(layout.includes('scale(1) !important'), 'portrait image is not enlarged beyond the frame bounds');
+assert.ok(layout.includes('unicode-bidi:isolate'), 'portrait counter is isolated from surrounding RTL text');
+
 assert.ok(html.includes('layout-polish.css'), 'release layout stylesheet is loaded after the legacy sheet');
 assert.ok(layout.includes('.founder-visual') && layout.includes('position: relative !important'), 'founder visual remains in normal document flow');
 assert.ok(layout.includes('.project-index-sticky') && layout.includes('position: relative'), 'project index no longer pins a tall panel');
