@@ -1127,7 +1127,7 @@ footer{padding-block:40px!important;font-size:13px!important;color:var(--bio-mut
   animation:horus-depth-ribbons 34s ease-in-out infinite alternate;
   will-change:transform;
 }
-.scene-layer canvas{z-index:1!important;opacity:.82!important;mix-blend-mode:screen;filter:brightness(1.55) saturate(1.35) contrast(1.12)!important}
+.scene-layer canvas{z-index:1!important;opacity:.92!important;mix-blend-mode:screen;filter:brightness(1.55) saturate(1.35) contrast(1.12)!important}
 .scene-vignette{z-index:2;pointer-events:none}
 @keyframes horus-depth-drift{0%{translate:-1.2% .8%;scale:1}100%{translate:1.5% -1.1%;scale:1.055}}
 @keyframes horus-depth-ribbons{0%{rotate:-1.1deg}100%{rotate:1.1deg}}
