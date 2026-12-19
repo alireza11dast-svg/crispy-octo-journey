@@ -3,12 +3,21 @@
 (() => {
   const canvas = document.getElementById('metal-canvas');
   const stage = document.getElementById('metal-backdrop');
+  const rendererStatus = document.getElementById('render-status');
+  const setRendererStatus = (message, state, detail = '') => {
+    if (!rendererStatus) return;
+    rendererStatus.dataset.state = state;
+    rendererStatus.lastChild.textContent = ' ' + message;
+    rendererStatus.title = detail;
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches;
 
-  const fallback = () => {
+  const fallback = (error) => {
     if (stage) stage.classList.add('metal-fallback');
     if (canvas) canvas.hidden = true;
+    const detail = error && error.message ? error.message : 'WebGL is unavailable in this browser.';
+    setRendererStatus('CSS / SAFE MODE', 'fallback', detail);
   };
 
   const portraits = [
@@ -98,6 +107,7 @@
         powerPreference: 'low-power'
       });
       const gl = renderer.gl;
+      if (!gl || gl.isContextLost()) throw new Error('WebGL context could not be created.');
       gl.clearColor(0.035, 0.05, 0.065, 1);
 
       const vertex = `
@@ -219,6 +229,10 @@
         if (reduceMotion) renderer.render({ scene: mesh });
       };
       resize();
+      renderer.render({ scene: mesh });
+      const renderError = gl.getError();
+      if (renderError !== gl.NO_ERROR) throw new Error('WebGL render error: ' + renderError);
+      setRendererStatus('WEBGL / ACTIVE', 'active');
 
       let pageScroll = 0;
       const updateScroll = () => {
@@ -281,7 +295,7 @@
       start();
     } catch (error) {
       console.error('HORUS metal liquid WebGL fallback:', error);
-      fallback();
+      fallback(error);
     }
   };
 
