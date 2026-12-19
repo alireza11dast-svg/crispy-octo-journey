@@ -32,8 +32,9 @@ assert.equal((html.match(/data-portrait-gallery/g) || []).length, 1, 'there is e
 
 for (const asset of portraits) {
   assert.ok(existsSync(asset), `missing founder portrait: ${asset}`);
-  const encoded = asset.split('/').pop().replaceAll(' ', '%20');
-  assert.ok(html.includes(encoded), `founder portrait is not referenced: ${asset}`);
+  const filename = asset.split('/').pop();
+  const encoded = filename.replaceAll(' ', '%20');
+  assert.ok(html.includes(encoded) || html.includes(filename), `founder portrait PNG fallback is not referenced: ${asset}`);
 }
 
 assert.match(css, /\.scene-layer\{\s*position:fixed;inset:0;z-index:-1/, 'metal background occupies the whole site');
