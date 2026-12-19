@@ -93,6 +93,47 @@ try {
       }
       await page.evaluate(() => document.querySelector('#horus-scene-stage').style.removeProperty('visibility'));
     }
+    // Verify that pointer and scroll input actually move the layered background.
+    const parallaxAudit = await page.evaluate(() => {
+      const stage = document.querySelector('#horus-scene-stage');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      return {
+        reducedMotion,
+        beforeTransform: getComputedStyle(stage, '::before').transform,
+        afterTransform: getComputedStyle(stage, '::after').transform,
+        initialScrollShift: stage.style.getPropertyValue('--horus-scroll-shift')
+      };
+    });
+    if (!parallaxAudit.reducedMotion) {
+      if (viewport.width > 850) {
+        await page.mouse.move(Math.round(viewport.width * 0.88), Math.round(viewport.height * 0.18));
+        await page.waitForTimeout(60);
+      }
+      await page.evaluate(() => window.scrollTo(0, Math.min(360, document.documentElement.scrollHeight - innerHeight)));
+      await page.waitForTimeout(80);
+      const parallaxAfter = await page.evaluate(() => {
+        const stage = document.querySelector('#horus-scene-stage');
+        return {
+          pointerShiftX: stage.style.getPropertyValue('--horus-shift-x'),
+          inversePointerShiftX: stage.style.getPropertyValue('--horus-inverse-shift-x'),
+          scrollShift: stage.style.getPropertyValue('--horus-scroll-shift'),
+          beforeTransform: getComputedStyle(stage, '::before').transform,
+          afterTransform: getComputedStyle(stage, '::after').transform
+        };
+      });
+      const hasPointerMotion = viewport.width <= 850 ||
+        (Math.abs(Number.parseFloat(parallaxAfter.pointerShiftX)) > 1 &&
+         Math.abs(Number.parseFloat(parallaxAfter.inversePointerShiftX)) > 1);
+      const hasScrollMotion = Math.abs(Number.parseFloat(parallaxAfter.scrollShift)) > 1;
+      const hasLayerTransforms = parallaxAfter.beforeTransform !== 'none' && parallaxAfter.afterTransform !== 'none';
+      report.parallaxAudit = report.parallaxAudit || [];
+      report.parallaxAudit.push({ viewport: viewport.name, ...parallaxAudit, ...parallaxAfter, hasPointerMotion, hasScrollMotion, hasLayerTransforms });
+      if (!hasPointerMotion || !hasScrollMotion || !hasLayerTransforms) {
+        failed = true;
+        report.pageErrors.push({ viewport: viewport.name, message: 'Interactive background parallax did not respond to pointer/scroll or a CSS transform was invalid.', parallaxAudit, parallaxAfter });
+      }
+    }
+
     // Load the portfolio identity assets intentionally so the audit checks the images, not merely their HTML references.
     await page.locator('#work').scrollIntoViewIfNeeded();
     await page.evaluate(() => {
