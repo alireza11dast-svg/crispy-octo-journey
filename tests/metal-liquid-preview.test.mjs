@@ -12,6 +12,7 @@ const requiredAssets = [
 ];
 
 assert.match(html, /id="metal-canvas"/, 'preview canvas exists');
+assert.match(html, /id="render-status"/, 'live renderer status exists');
 assert.match(html, /id="portrait-window"/, 'portrait frame exists');
 assert.match(html, /data-portrait="0"/, 'portrait control 1 exists');
 assert.match(html, /data-portrait="1"/, 'portrait control 2 exists');
@@ -38,4 +39,8 @@ assert.match(css, /@media\(max-width:760px\)/, 'tablet/mobile responsive rules e
 assert.match(css, /@media\(max-width:420px\)/, 'small mobile responsive rules exist');
 assert.match(css, /@media\(prefers-reduced-motion:reduce\)/, 'reduced-motion styles exist');
 assert.match(css, /object-fit:contain/, 'portraits are not cropped');
+assert.match(css, /metal-fallback-flow/, 'metallic CSS fallback exists');
+assert.match(css, /metal-fallback-ribbons/, 'fallback liquid ribbons exist');
+assert.match(js, /WEBGL \/ ACTIVE/, 'WebGL active state is announced');
+assert.match(js, /CSS \/ SAFE MODE/, 'CSS fallback state is announced');
 console.log('Metal Liquid Visual Lab: all static, responsive, accessibility, and asset checks passed.');
