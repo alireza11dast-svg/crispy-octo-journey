@@ -9,15 +9,19 @@ const scene = readFileSync('scene.js', 'utf8');
 const portraits = [
   'assets/incoming/Blue Japan Football Jersey Portrait.png',
   'assets/incoming/Slicked-Back Bearded Man in Green Polo.png',
-  'assets/incoming/Bearded Man Portrait Cutout.png'
+  'assets/incoming/Bearded Man Portrait Cutout.png',
+  'assets/founder/portrait-mirror.png'
 ];
 
 assert.match(html, /id="horus-scene-stage"/, 'one global site background layer exists');
 assert.match(html, /id="horus-scene"/, 'global WebGL canvas exists');
 assert.match(html, /id="founder"/, 'founder section exists');
 assert.match(html, /data-portrait-gallery/, 'one founder portrait gallery is embedded');
-assert.equal((html.match(/data-portrait-slide=/g) || []).length, 3, 'exactly three portrait slides exist');
-assert.equal((html.match(/data-portrait-index=/g) || []).length, 3, 'exactly three portrait selector buttons exist');
+assert.match(html, /class="portrait-portal"/, 'the 3D circular portrait portal exists');
+assert.match(html, /portal-ring-main/, 'the metallic halo ring exists');
+assert.match(html, /portrait-portal-front/, 'foreground arc creates a pop-out depth cue');
+assert.equal((html.match(/data-portrait-slide=/g) || []).length, 4, 'one gallery contains the three new portraits and one legacy cutout');
+assert.equal((html.match(/data-portrait-index=/g) || []).length, 4, 'all four portrait slides have one direct selector');
 assert.match(html, /id="sound-toggle"/, 'sound toggle exists');
 assert.doesNotMatch(html, /id="portraits"|href="#portraits"|چند قاب|portrait-composition-|portrait-scenes-/, 'old duplicate multi-frame gallery is gone');
 assert.doesNotMatch(html, /metal-liquid-preview\.html/, 'there is no separate visual lab page link');
@@ -34,6 +38,9 @@ assert.match(css, /object-fit:contain/, 'portrait source images are never croppe
 assert.match(css, /prefers-reduced-motion:reduce/, 'reduced-motion styles exist');
 assert.match(css, /\.sound-toggle/, 'sound control has visual styling');
 assert.match(css, /\.founder-slide\.is-active/, 'active portrait has a dedicated state');
+assert.match(css, /\.portal-ring-main/, 'metallic circular ring is styled');
+assert.match(css, /drop-shadow\(0 28px 25px/, 'portrait has non-destructive depth shadow');
+assert.match(css, /rotateX\(var\(--frame-tilt-y/, 'portrait frame reacts with 3D tilt');
 
 assert.match(script, /AudioContext/, 'sound uses the native Web Audio API');
 assert.match(script, /let soundEnabled = false/, 'sound is off by default');
@@ -41,6 +48,8 @@ assert.match(script, /setFounderPortrait/, 'portrait controls are synchronized')
 assert.match(script, /data-portrait-prev/, 'previous portrait control is wired');
 assert.match(script, /data-portrait-next/, 'next portrait control is wired');
 assert.match(script, /fromScroll: true/, 'portrait changes are synchronized with story scrolling');
+assert.match(script, /portraitSlides.length\)\.padStart/, 'portrait counter uses the active gallery size');
+assert.match(script, /--subject-x/, 'portrait layer reacts to pointer movement');
 assert.doesNotMatch(script, /gallery-card/, 'old portrait gallery behavior is removed');
 
 assert.match(scene, /ogl@1\.0\.11/, 'OGL version is pinned');
@@ -49,5 +58,7 @@ assert.match(scene, /new Camera/, '3D scene uses perspective camera');
 assert.match(scene, /surfaceHeight/, 'surface vertices are displaced by a procedural height field');
 assert.match(scene, /webglcontextlost/, 'WebGL context loss is handled');
 assert.match(scene, /scene-fallback/, 'a fallback background exists');
+assert.match(scene, /renderState = 'active'/, 'global 3D background exposes verified render state');
+assert.match(scene, /renderState = 'fallback'/, 'global 3D fallback exposes its state');
 
 console.log('HORUS unified founder experience: all integration, interaction, asset, audio, and 3D checks passed.');
