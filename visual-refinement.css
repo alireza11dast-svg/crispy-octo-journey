@@ -121,6 +121,6 @@ a:hover,.nav a:hover{color:var(--horus-jade-strong)!important}
   .hero-copy>p{font-size:16px!important}
   .kicker,.eyebrow{font-size:11px!important}
   .media-meta,.media-tag{font-size:12px!important}
-  .persistent-founder-mini{box-shadow:0 8px 22px rgba(0,0,0,.4)!important}
+  .persistent-founder-mini{width:68px!important;box-shadow:0 8px 22px rgba(0,0,0,.4)!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
