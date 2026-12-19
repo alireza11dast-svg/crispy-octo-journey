@@ -126,6 +126,19 @@ jobs:
         env:
           HORUS_BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node tests/browser-audit.mjs
+      - name: Install Lighthouse CLI
+        run: npm install --no-audit --no-fund --save-dev lighthouse@13.9.0
+      - name: Run Lighthouse mobile and desktop audits
+        env:
+          HORUS_BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          export CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' | head -n 1)"
+          test -x "$CHROME_PATH"
+          npx lighthouse "$HORUS_BASE_URL" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-mobile.json
+          npx lighthouse "$HORUS_BASE_URL" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-desktop.json
+          node tests/lighthouse-summary.mjs
       - name: Upload responsive QA evidence
         if: always()
         uses: actions/upload-artifact@v4
