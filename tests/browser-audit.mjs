@@ -278,6 +278,35 @@ try {
       }
     }
 
+    const galleryMotionValues = [];
+    for (let chapterIndex = 1; chapterIndex <= 3; chapterIndex++) {
+      await page.evaluate((index) => {
+        const chapter = document.querySelector('.story-chapter[data-chapter="' + String(index).padStart(2, '0') + '"]');
+        if (!chapter) throw new Error('Missing founder story chapter ' + index);
+        const rect = chapter.getBoundingClientRect();
+        const target = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
+        window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+      }, chapterIndex);
+      await page.waitForFunction((index) => {
+        const chapter = document.querySelector('.story-chapter[data-chapter="' + String(index).padStart(2, '0') + '"]');
+        const active = document.querySelector('.founder-slide.is-active');
+        return !!chapter && chapter.classList.contains('is-current') &&
+          active?.dataset.portraitSlide === String(index - 1);
+      }, chapterIndex, { timeout: 8000 });
+      const motion = await page.locator('.founder-gallery-shell').evaluate(element => ({
+        shiftX: getComputedStyle(element).getPropertyValue('--gallery-shift-x').trim(),
+        tilt: getComputedStyle(element).getPropertyValue('--gallery-scroll').trim(),
+        depth: getComputedStyle(element).getPropertyValue('--portal-depth').trim()
+      }));
+      galleryMotionValues.push(motion);
+    }
+    const uniqueShifts = new Set(galleryMotionValues.map(value => value.shiftX));
+    if (uniqueShifts.size < 2) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Vertical scroll did not produce visible portrait frame motion.', galleryMotionValues });
+    }
+    report.galleryScrollSync = { chapters: [1,2,3], motion: galleryMotionValues };
+
     const portraitTab = page.locator('[data-portrait-index="2"]');
     await portraitTab.click();
     let activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
