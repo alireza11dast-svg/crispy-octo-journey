@@ -38,6 +38,9 @@ for (const asset of portraits) {
 
 assert.match(css, /\.scene-layer\{\s*position:fixed;inset:0;z-index:-1/, 'metal background occupies the whole site');
 assert.match(css, /object-fit:contain/, 'portrait source images are never cropped');
+assert.match(css, /scale\(1\) !important/, 'portrait image is not enlarged beyond the frame bounds');
+assert.match(css, /unicode-bidi:isolate/, 'portrait counter is isolated from surrounding RTL text');
+assert.match(html, /id="founder-portrait-count" dir="ltr"/, 'portrait counter is isolated from RTL text direction');
 assert.match(css, /prefers-reduced-motion:reduce/, 'reduced-motion styles exist');
 assert.match(css, /\.sound-toggle/, 'sound control has visual styling');
 assert.match(css, /\.founder-slide\.is-active/, 'active portrait has a dedicated state');
@@ -108,6 +111,9 @@ assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/, 'previe
 
 
 const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
+assert.ok(browserAudit.includes('A portfolio card did not reveal during normal user scrolling.'), 'browser audit verifies all 14 media cards reveal through ordinary scrolling');
+assert.ok(browserAudit.includes("portraitCounter.direction !== 'ltr'"), 'browser audit verifies portrait counter direction and order');
+
 assert.ok(browserAudit.includes('hasAlphaChannel'), 'browser audit verifies real PNG alpha-channel support');
 assert.ok(browserAudit.includes('topCornerOpaqueRatio'), 'browser audit checks corner patches for residual opaque background');
 assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
