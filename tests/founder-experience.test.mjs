@@ -19,7 +19,7 @@ const portraits = [
 ];
 
 assert.match(html, /id="horus-scene-stage"/, 'one global site background layer exists');
-assert.match(html, /id="horus-scene"/, 'global WebGL canvas exists');
+assert.match(html, /id="horus-scene"/, 'lightweight static texture canvas exists');
 assert.match(html, /id="horus-scene-status" role="status" aria-live="polite"/, 'accessible renderer status exists');
 assert.match(html, /id="horus-scene-stage" data-render-state="loading"/, 'renderer exposes an explicit initial loading state');
 assert.match(html, /id="sound-toggle"[^>]*data-state="off"[^>]*aria-pressed="false"/, 'sound toggle exposes its initial off state');
@@ -82,6 +82,11 @@ assert.match(scene, /setRenderState\('active'/, 'textured background exposes a v
 assert.match(scene, /setRenderState\('fallback'/, 'a CSS fallback background exists');
 assert.match(scene, /horus-scene-status/, 'background status is announced accessibly');
 assert.doesNotMatch(scene, /webgl2|ogl@|requestAnimationFrame\(renderFrame\)/, 'background avoids WebGL and a perpetual render loop');
+assert.ok(script.includes("const cursor = document.getElementById('physics-cursor')"), 'precision pointer cursor is initialized');
+assert.ok(script.includes('if (ring) ring.style.transform = position'), 'cursor ring follows the live pointer coordinates directly');
+assert.ok(script.includes('if (core) core.style.transform = position'), 'cursor core follows the live pointer coordinates directly');
+assert.doesNotMatch(script, /cursor-trail|const drawCursor|let cursorRaf/, 'custom cursor has no particle trail or continuous animation loop');
+
 
 console.log('HORUS unified founder experience: integration, interaction, assets, audio, and lightweight textured background checks passed.');
 
@@ -93,7 +98,7 @@ assert.ok(layout.includes('.project-index-sticky') && layout.includes('position:
 assert.ok(layout.includes('@media (max-width: 850px)'), 'tablet and mobile founder layout breakpoint exists');
 assert.ok(layout.includes('@media (prefers-reduced-motion: reduce)'), 'release overrides preserve reduced-motion support');
 assert.ok(scene.includes('const dpr = Math.min(window.devicePixelRatio || 1, 1.25)'), 'background canvas caps pixel density to control rendering cost');
-assert.ok(scene.includes("window.addEventListener('scroll', updateScroll"), 'background responds to scroll without an animation loop');
+assert.doesNotMatch(scene, /pointermove|addEventListener\('scroll'/, 'background remains fixed and does not track pointer or scroll');
 assert.ok(script.includes("portraitGallery.addEventListener('keydown'"), 'portrait gallery supports keyboard navigation');
 assert.ok(script.includes("event.key === 'ArrowRight'"), 'RTL arrow-key navigation is wired');
 
@@ -120,6 +125,7 @@ assert.ok(browserAudit.includes('A portfolio card did not reveal during normal u
 assert.ok(browserAudit.includes("portraitCounter.direction !== 'ltr'"), 'browser audit verifies portrait counter direction and order');
 assert.ok(browserAudit.includes('hasAlphaChannel'), 'browser audit verifies real PNG alpha-channel support');
 assert.ok(browserAudit.includes('topCornerOpaqueRatio'), 'browser audit checks corner patches for residual opaque background');
+assert.ok(browserAudit.includes('Precision cursor did not track the pointer directly'), 'browser audit verifies precision cursor position and no trail');
 assert.ok(browserAudit.includes('transparentRatio < 0.05'), 'browser audit rejects effectively opaque cutout images');
 assert.ok(script.includes("portraitGallery.style.setProperty('--gallery-shift-x'"), 'scroll-linked founder frame movement uses CSS variables');
 assert.ok(css.includes('var(--gallery-shift-x,0px)'), 'founder frame consumes horizontal scroll movement');
