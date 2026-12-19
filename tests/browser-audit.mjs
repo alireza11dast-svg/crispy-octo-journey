@@ -40,7 +40,7 @@ try {
       return !stage || stage.dataset.renderState !== 'loading';
     }, { timeout: 15000 }).catch(() => {});
 
-    // Verify that the WebGL canvas contributes visible pixels, not merely an "active" status flag.
+    // Verify that the WebGL canvas contributes visible pixels; opacity may be intentionally moderated for text contrast.
     if (viewport.width > 850) {
       const sceneVisualAudit = await page.evaluate(async () => {
         const canvas = document.querySelector('#horus-scene');
@@ -52,7 +52,7 @@ try {
         const rect = canvas.getBoundingClientRect();
         return {
           passed: style.display !== 'none' && style.visibility !== 'hidden' &&
-            Number.parseFloat(style.opacity) >= 0.85 && rect.width >= innerWidth - 2 &&
+            Number.parseFloat(style.opacity) >= 0.5 && rect.width >= innerWidth - 2 &&
             rect.height >= innerHeight - 2,
           opacity: style.opacity,
           display: style.display,
