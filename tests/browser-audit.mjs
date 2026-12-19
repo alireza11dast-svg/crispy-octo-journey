@@ -213,6 +213,59 @@ try {
       }, imageIndex, { timeout: 10000 });
     }
 
+    const transparencyAudit = await page.evaluate(async () => {
+      const images = Array.from(document.querySelectorAll('[data-portrait-slide] img'));
+      const results = [];
+      for (const image of images) {
+        const response = await fetch(image.currentSrc || image.src, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Portrait asset fetch failed: ' + image.src);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const png = bytes.length > 26 &&
+          bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71;
+        const colorType = png ? bytes[25] : null;
+        const hasAlphaChannel = colorType === 4 || colorType === 6;
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(bitmap, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const points = [
+          [1, 1], [canvas.width - 2, 1],
+          [1, canvas.height - 2], [canvas.width - 2, canvas.height - 2]
+        ];
+        const cornerAlpha = points.map(([x, y]) => pixels[(y * canvas.width + x) * 4 + 3]);
+        let transparent = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] <= 8) transparent++;
+        }
+        const transparentRatio = transparent / (canvas.width * canvas.height);
+        bitmap.close();
+        results.push({
+          src: new URL(image.src).pathname,
+          width: canvas.width,
+          height: canvas.height,
+          colorType,
+          hasAlphaChannel,
+          cornerAlpha,
+          transparentRatio: Number(transparentRatio.toFixed(4))
+        });
+      }
+      return results;
+    });
+    report.transparencyAudit = transparencyAudit;
+    for (const asset of transparencyAudit) {
+      if (!asset.hasAlphaChannel || asset.cornerAlpha.some(alpha => alpha > 8) || asset.transparentRatio < 0.05) {
+        failed = true;
+        report.pageErrors.push({
+          viewport: viewport.name,
+          message: 'Portrait asset is not a genuine transparent cutout.',
+          asset
+        });
+      }
+    }
+
     const portraitTab = page.locator('[data-portrait-index="2"]');
     await portraitTab.click();
     let activeSlide = await page.locator('.founder-slide.is-active').getAttribute('data-portrait-slide');
