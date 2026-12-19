@@ -44,6 +44,40 @@
     revealTargets.forEach((element) => element.classList.add('visible'));
   }
 
+  // Telegram media is loaded only after an explicit click, keeping initial page weight low.
+  document.querySelectorAll('.media-load[data-telegram-post]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-embed-target');
+      const target = targetId ? document.getElementById(targetId) : null;
+      const post = button.getAttribute('data-telegram-post');
+      if (!target || !post || button.dataset.loaded === 'true') return;
+      button.dataset.loaded = 'true';
+      button.disabled = true;
+      button.textContent = 'در حال بارگذاری…';
+      target.classList.add('is-loading');
+      const widget = document.createElement('script');
+      widget.async = true;
+      widget.src = 'https://telegram.org/js/telegram-widget.js?24';
+      widget.setAttribute('data-telegram-post', post);
+      widget.setAttribute('data-width', '100%');
+      widget.setAttribute('data-color', '1b2c42');
+      widget.setAttribute('data-dark', '1');
+      widget.onload = () => {
+        target.classList.remove('is-loading');
+        target.classList.add('is-loaded');
+        button.textContent = 'پیش‌نمایش بارگذاری شد';
+      };
+      widget.onerror = () => {
+        target.classList.remove('is-loading');
+        button.disabled = false;
+        button.dataset.loaded = 'false';
+        button.textContent = 'تلاش دوباره';
+        target.textContent = 'پیش‌نمایش تلگرام بارگذاری نشد؛ از لینک مستقیم پست استفاده کن.';
+      };
+      target.appendChild(widget);
+    });
+  });
+
   const progress = document.getElementById('scroll-progress');
   const parallaxItems = reducedMotion ? [] : Array.from(document.querySelectorAll('[data-parallax]'));
   const sections = Array.from(document.querySelectorAll('main section[id]'));

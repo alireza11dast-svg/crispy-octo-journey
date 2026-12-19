@@ -30,6 +30,7 @@ jobs:
           test -s scene.js
           node --check script.js
           node --check scene.js
+          node --check script.js
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
