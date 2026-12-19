@@ -53,3 +53,14 @@ body>header,body>main,body>footer{position:relative;z-index:1}.topbar{background
 .project:hover .project-copy small{border-color:#b9d4d966}
 @media(max-width:850px){.story-track{margin-top:20px}.story-chapter{padding-bottom:24px}}
 @media(prefers-reduced-motion:reduce){.reveal,.reveal.visible{opacity:1;transform:none;transition:none!important}}
+
+
+/* Supplied portfolio-reference sprite: six distinct project thumbnails */
+.project-media .project-sprite{position:absolute;inset:0;display:block;width:100%;height:100%;background-image:url("assets/projects/project-sprite.webp");background-repeat:no-repeat;background-size:300% 200%;background-color:#111a2b;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
+.project:hover .project-sprite{transform:scale(1.045);filter:saturate(1.08) contrast(1.03)}
+.project-media .sprite-sarir{background-position:0 0}
+.project-media .sprite-estate{background-position:50% 0}
+.project-media .sprite-anatomy{background-position:100% 0}
+.project-media .sprite-dental{background-position:0 100%}
+.project-media .sprite-gymfit{background-position:50% 100%}
+.project-media .sprite-binak{background-position:100% 100%}
