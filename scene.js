@@ -7,10 +7,16 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches;
+  const rendererStatus = document.getElementById('horus-scene-status');
+  const setRenderState = (state, message) => {
+    stage.dataset.renderState = state;
+    document.documentElement.dataset.horusRenderer = state;
+    if (rendererStatus) rendererStatus.textContent = message;
+  };
   const fallback = (error) => {
     stage.classList.add('scene-fallback');
-    stage.dataset.renderState = 'fallback';
     canvas.hidden = true;
+    setRenderState('fallback', 'پس‌زمینه سه‌بعدی روی این دستگاه در دسترس نبود؛ حالت جایگزین فعال است.');
     if (error) console.warn('HORUS liquid-metal fallback:', error);
   };
 
@@ -235,8 +241,8 @@
     renderer.render({ scene, camera });
     const firstRenderError = gl.getError();
     if (firstRenderError !== gl.NO_ERROR) throw new Error('Initial liquid-metal render failed: ' + firstRenderError);
-    stage.dataset.renderState = 'active';
     canvas.hidden = false;
+    setRenderState('active', 'پس‌زمینه سه‌بعدی فلز مایع فعال است.');
 
     let scrollRatio = 0;
     const updateScroll = () => {
