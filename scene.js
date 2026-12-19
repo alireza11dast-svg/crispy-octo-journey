@@ -9,6 +9,7 @@
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches;
   const fallback = (error) => {
     stage.classList.add('scene-fallback');
+    stage.dataset.renderState = 'fallback';
     canvas.hidden = true;
     if (error) console.warn('HORUS liquid-metal fallback:', error);
   };
@@ -231,6 +232,11 @@
       if (reducedMotion) renderer.render({ scene, camera });
     };
     resize();
+    renderer.render({ scene, camera });
+    const firstRenderError = gl.getError();
+    if (firstRenderError !== gl.NO_ERROR) throw new Error('Initial liquid-metal render failed: ' + firstRenderError);
+    stage.dataset.renderState = 'active';
+    canvas.hidden = false;
 
     let scrollRatio = 0;
     const updateScroll = () => {
