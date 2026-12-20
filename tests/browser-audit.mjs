@@ -267,8 +267,16 @@ try {
     }
     const railNext = page.locator('[data-portfolio-next]');
     const railPrevious = page.locator('[data-portfolio-prev]');
+    await mediaCards.first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(100);
+    const beforeNext = Number(await page.locator('[data-portfolio-rail]').getAttribute('data-active-index') || 0);
+    await railNext.click();
+    const afterNext = await page.waitForFunction(() => Number(document.querySelector('[data-portfolio-rail]')?.dataset.activeIndex || 0) > 0, null, { timeout: 5000 }).then(() => Number(page.locator('[data-portfolio-rail]').getAttribute('data-active-index'))).catch(() => null);
+    if (afterNext === null || afterNext === beforeNext) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio rail next control did not move to another card.', beforeNext, afterNext });
+    }
     await railPrevious.click();
-    await page.waitForFunction(() => Number(document.querySelector('[data-portfolio-rail]')?.dataset.activeIndex || 0) < 13, null, { timeout: 5000 }).catch(() => {});
     await page.locator('[data-portfolio-rail]').focus();
     await page.keyboard.press(railMetrics.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
     const railKeyboardIndex = await page.locator('[data-portfolio-rail]').getAttribute('data-active-index');
@@ -276,7 +284,7 @@ try {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio rail keyboard navigation did not advance.', railMetrics, railKeyboardIndex });
     }
-    report.portfolioHorizontalRailAudit = { viewport: viewport.name, ...railMetrics, keyboardIndex: railKeyboardIndex };
+    report.portfolioHorizontalRailAudit = { viewport: viewport.name, ...railMetrics, beforeNext, afterNext, keyboardIndex: railKeyboardIndex };
 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForTimeout(140);
