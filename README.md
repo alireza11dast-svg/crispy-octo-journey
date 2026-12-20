@@ -40,9 +40,9 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 
 The `horus-biography-preview` branch deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153
+Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
 
-Verified in run #270:
+Verified in run #275:
 - Static validation and responsive portrait generation passed.
 - GitHub Pages deployment completed successfully.
 - Playwright/Chromium passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
@@ -56,7 +56,7 @@ Verified in run #270:
 - Mobile lab metrics: LCP 1,899 ms, CLS 0.00006, TBT 119 ms, FCP 1,530 ms.
 - Desktop lab metrics: LCP 441 ms, CLS 0.0082, TBT 0 ms, FCP 441 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in this run: forced reflow and network dependency-tree insights on mobile and desktop; mobile also reports a 210 ms maximum-potential-FID estimate. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50638267251/artifacts/17370848640
+Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in this run: forced reflow and network dependency-tree insights on mobile and desktop; mobile also reports a 210 ms maximum-potential-FID estimate. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
 
 ## Local development
 
