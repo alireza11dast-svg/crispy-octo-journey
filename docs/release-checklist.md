@@ -40,10 +40,10 @@
 - [x] CSS fallback is provided if Canvas 2D context creation fails.
 - [x] Hero portrait uses responsive `srcset`/`sizes`.
 - [x] Responsive transparent WebP assets are generated at build time.
-- [x] Latest Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
+- [x] Latest Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
 - [x] Latest Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- [x] Latest lab metrics: mobile LCP 1,781 ms / CLS 0.0062 / TBT 18 ms / FCP 1,548 ms; desktop LCP 455 ms / CLS 0.0196 / TBT 0 ms / FCP 455 ms.
-- [ ] Non-blocking Lighthouse diagnostic remains: network dependency-tree insight on mobile and desktop.
+- [x] Latest lab metrics: mobile LCP 1,899 ms / CLS 0.00006 / TBT 119 ms / FCP 1,530 ms; desktop LCP 441 ms / CLS 0.0082 / TBT 0 ms / FCP 441 ms.
+- [ ] Non-blocking Lighthouse diagnostics: forced reflow and network dependency-tree insights on mobile and desktop; mobile max-potential-FID estimate is 210 ms.
 
 ## 5. SEO and social metadata
 
@@ -54,8 +54,8 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest workflow run #270 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153
-- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153/artifacts/17370867981
+- [x] Latest workflow run #272 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50638267251
+- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50638267251/artifacts/17370848640
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
