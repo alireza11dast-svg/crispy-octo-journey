@@ -75,6 +75,14 @@ node --check scene.js
 
 The browser audit runs in GitHub Actions with Playwright, Chromium, and axe-core Playwright. Lighthouse reports are generated in the same workflow.
 
+
+### GitHub Actions runner blocker
+
+- The workflow is enabled, but run #285 failed in about one second with `runner_id: 0`, an empty runner name, and no steps. GitHub did not allocate a runner, so this is not a failure inside the site build or test scripts.
+- This repository is public and uses the standard `ubuntu-latest` hosted runner. GitHub documents standard hosted runner usage in public repositories as free. Check repository Settings → Actions → General to confirm hosted actions/runners are permitted, then check account-level restrictions and the failed job's annotation. If the annotation identifies a billing or spending-budget restriction, review Settings → Billing & licensing → Budgets and alerts and payment status.
+- Official guidance: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows and https://docs.github.com/en/actions/concepts/billing-and-usage.
+- Once the runner can start, rerun the workflow and require a successful deployment, Playwright/axe audit, and Lighthouse results before merging PR #3.
+
 ## Production promotion boundary
 
 The previous root-level preview was deployed. The corrected `/bio/` route is proposed in draft PR #3 and has not yet completed route-specific deployment and QA. The production website source and deployment route for `hrus.ir` have not been verified, so this branch must not be treated as a production replacement.
