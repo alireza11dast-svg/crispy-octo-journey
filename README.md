@@ -40,23 +40,23 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 
 The `horus-biography-preview` branch deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161
+Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153
 
-Verified in run #265:
+Verified in run #270:
 - Static validation and responsive portrait generation passed.
 - GitHub Pages deployment completed successfully.
 - Playwright/Chromium passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
 - No horizontal document overflow at the five tested viewports.
 - All 14 portfolio cards revealed successfully at all five viewport sizes.
-- Horizontal portfolio rail controls and RTL keyboard navigation passed.
+- Horizontal portfolio previous/next controls, RTL keyboard navigation, and Shift+wheel scrolling passed.
 - axe accessibility audit: zero violations at all five viewport sizes.
 - No page JavaScript errors.
 - Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
 - Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- Mobile lab metrics: LCP 1,857 ms, CLS 0.0062, TBT 23 ms, FCP 1,554 ms.
-- Desktop lab metrics: LCP 476 ms, CLS 0.0196, TBT 0 ms, FCP 458 ms.
+- Mobile lab metrics: LCP 1,781 ms, CLS 0.0062, TBT 18 ms, FCP 1,548 ms.
+- Desktop lab metrics: LCP 455 ms, CLS 0.0196, TBT 0 ms, FCP 455 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics include network dependency-tree insight on both devices and forced-reflow insight on desktop. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161/artifacts/17370153436
+Lighthouse is a lab measurement, not field-user telemetry. The remaining non-blocking diagnostic is the network dependency-tree insight on mobile and desktop. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153/artifacts/17370867981
 
 ## Local development
 
