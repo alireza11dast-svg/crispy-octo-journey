@@ -54,8 +54,8 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest workflow run #272 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50638267251
-- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50638267251/artifacts/17370848640
+- [x] Latest workflow run #275 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
