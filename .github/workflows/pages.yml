@@ -1,7 +1,7 @@
-name: Deploy HORUS biography to GitHub Pages
+name: Deploy HORUS biography route with preserved homepage
 on:
   push:
-    branches: [main]
+    branches: [main, horus-bio-route]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,16 +15,163 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload site
+      - name: Set up Python for image optimization
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image optimization dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Generate responsive transparent WebP portraits
+        working-directory: bio
+        run: python scripts/optimize-portraits.py
+      - name: Validate biography route and local asset references
+        working-directory: bio
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s scripts/optimize-portraits.py
+          test -s ../robots.txt
+          test -s ../sitemap.xml
+          test -s style.css
+          test -s script.js
+          test -s scene.js
+          test -s layout-polish.css
+          test -s portrait-presence.css
+          test -s visual-refinement.css
+          test -s portrait-presence.js
+          test -s tests/browser-audit.mjs
+          test -s tests/lighthouse-summary.mjs
+          test -s docs/release-checklist.md
+          node --check script.js
+          node --check portrait-presence.js
+          node --check scene.js
+          node --check tests/browser-audit.mjs
+          node --check tests/lighthouse-summary.mjs
+          test -s tests/founder-experience.test.mjs
+          node tests/founder-experience.test.mjs
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+                  self.ids = set()
+                  self.anchors = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get('id'):
+                      self.ids.add(attrs['id'])
+                  for key in ('src', 'href'):
+                      value = attrs.get(key, '')
+                      if value.startswith(('assets/', 'style.css', 'script.js', 'scene.js', 'layout-polish.css', 'portrait-presence.css', 'portrait-presence.js', 'visual-refinement.css', 'robots.txt', 'sitemap.xml')):
+                          self.refs.append(value.split('#')[0].split('?')[0])
+                      if key == 'href' and value.startswith('#'):
+                          self.anchors.append(value[1:])
+
+          root = Path('.')
+          page = Page()
+          page.feed((root / 'index.html').read_text(encoding='utf-8'))
+          missing = sorted({ref for ref in page.refs if ref and not (root / unquote(ref)).is_file()})
+          broken = sorted({anchor for anchor in page.anchors if anchor and anchor not in page.ids})
+          required = [
+              'assets/incoming/Blue Japan Football Jersey Portrait.png',
+              'assets/incoming/Slicked-Back Bearded Man in Green Polo.png',
+              'assets/incoming/Bearded Man Portrait Cutout.png',
+              'assets/founder/portrait-mirror.png',
+          ]
+          absent = [item for item in required if not (root / item).is_file()]
+          if missing or broken or absent:
+              print('Missing local references:', missing)
+              print('Broken anchors:', broken)
+              print('Missing founder images:', absent)
+              raise SystemExit(1)
+          import struct
+          for item in required:
+              with open(root / item, 'rb') as handle:
+                  header = handle.read(26)
+              if header[:8] != bytes((137, 80, 78, 71, 13, 10, 26, 10)):
+                  raise SystemExit(f'Not a PNG: {item}')
+              width, height = struct.unpack('>II', header[16:24])
+              color_type = header[25]
+              if (width, height) != (1086, 1448) or color_type not in (4, 6):
+                  raise SystemExit(f'Expected 1086x1448 PNG with alpha: {item} (got {width}x{height}, color type {color_type})')
+          print(f'Validated {len(page.refs)} local references and {len(required)} genuine-alpha portrait PNGs.')
+          optimized = sorted((root / 'assets/optimized').glob('*.webp'))
+          if len(optimized) != 12:
+              raise SystemExit(f'Expected 12 responsive WebP variants, found {len(optimized)}')
+          if not (root / 'assets/optimized/horus-founder-card.png').is_file():
+              raise SystemExit('Missing generated HORUS social preview card.')
+          print(f'Validated {len(optimized)} generated responsive WebP portrait variants.')
+          html = (root / 'index.html').read_text(encoding='utf-8')
+          script = (root / 'script.js').read_text(encoding='utf-8')
+          if 'id="portraits"' in html or 'href="#portraits"' in html or 'چند قاب' in html:
+              raise SystemExit('The duplicate multi-frame portrait section must not exist.')
+          if html.count('data-portrait-gallery') != 1 or html.count('data-portrait-slide=') != 4:
+              raise SystemExit('Expected one unified four-image founder gallery.')
+          import re
+          post_ids = re.findall(r'data-telegram-post="horus_ads/([0-9]+)"', html)
+          embed_targets = re.findall(r'data-embed-target="media-embed-([0-9]+)"', html)
+          if len(post_ids) != 14 or len(set(post_ids)) != 14:
+              print('Expected 14 unique Telegram portfolio posts, found:', post_ids)
+              raise SystemExit(1)
+          if sorted(post_ids) != sorted(embed_targets):
+              print('Telegram preview buttons and target containers do not match.')
+              raise SystemExit(1)
+          if '.media-card' not in script:
+              print('Media cards are not registered with the scroll reveal observer.')
+              raise SystemExit(1)
+          print('Validated 14 unique Telegram media cards, all lazy-embed targets, and scroll reveal registration.')
+          PY
+      - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Set up Node.js for browser QA
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser QA dependencies
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund --save-dev playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0
+      - name: Install Chromium for responsive QA
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop, tablet, mobile and accessibility checks
+        env:
+          HORUS_BASE_URL: ${{ format('{0}bio/', steps.deployment.outputs.page_url) }}
+        working-directory: bio
+        run: node tests/browser-audit.mjs
+      - name: Install Lighthouse CLI
+        run: npm install --no-audit --no-fund --save-dev lighthouse@13.9.0
+      - name: Run Lighthouse mobile and desktop audits
+        env:
+          HORUS_BASE_URL: ${{ format('{0}bio/', steps.deployment.outputs.page_url) }}
+        working-directory: bio
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          export CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' | head -n 1)"
+          test -x "$CHROME_PATH"
+          npx lighthouse "$HORUS_BASE_URL" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-mobile.json
+          npx lighthouse "$HORUS_BASE_URL" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-desktop.json
+          node tests/lighthouse-summary.mjs
+      - name: Upload responsive QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horus-responsive-browser-audit
+          path: bio/artifacts/
+          if-no-files-found: ignore
