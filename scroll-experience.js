@@ -47,7 +47,7 @@
  });
  rail.addEventListener('wheel',event=>{
   if(!event.shiftKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
-  event.preventDefault();rail.scrollBy({left:event.deltaY,behavior:'auto'});
+  event.preventDefault();const rtl=getComputedStyle(rail).direction==='rtl';rail.scrollBy({left:rtl?-event.deltaY:event.deltaY,behavior:'auto'});
  },{passive:false});
  paint();schedule();
 })();
