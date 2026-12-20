@@ -1,7 +1,7 @@
 name: Deploy HORUS biography route with preserved homepage
 on:
   push:
-    branches: [horus-bio-route]
+    branches: [main, horus-bio-route]
   workflow_dispatch:
 permissions:
   contents: read
