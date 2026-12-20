@@ -1,6 +1,6 @@
 # HORUS portfolio media map
 
-This file documents the video and media posts embedded in the independent biography preview branch.
+This file documents the video and media posts embedded in the `/bio/` founder biography route.
 
 ## Telegram embed mapping
 
@@ -28,7 +28,7 @@ Human Anatomy Atlas, Gozargah, Binak, GymFit, HORUS FamilyNoor, HORUS AC Energy,
 - Public Telegram posts are displayed with Telegram's official post widget, not copied into the repository.
 - Telegram widgets are loaded only after the visitor selects the in-page preview button; no video auto-plays on initial load.
 - Every embed retains a direct link to its original post as a fallback.
-- The portfolio is a preview-only change on branch `horus-biography-preview`; it does not deploy to `hrus.ir`.
+- The portfolio is a proposed route on branch `horus-bio-route`; it does not deploy to `hrus.ir` until merged and verified.
 - Founder portrait sources remain in the incoming/founder asset folders and are transformed into responsive derivatives during the build.
 - The earlier WebGL/liquid-metal experiment has been retired. The current backdrop uses a lightweight Canvas 2D texture with a CSS fallback.
 - Current page scrolling is native vertical scrolling with a separate native horizontal portfolio rail. Diagonal motion is limited to chapter reveal transitions; it does not replace or intercept normal scrolling.

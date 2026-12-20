@@ -6,7 +6,7 @@ A Persian-first, responsive biography and selected-work page for HORUS.
 
 The founder's correct display name is **علیرضا دستمال‌بافی**. The first name «حسام» is not used in this project.
 
-This is an independently deployed public preview on `horus-biography-preview`. It is not the production `hrus.ir` website and is not merged into `main`.
+This route is proposed on branch `horus-bio-route` in draft PR #3. The root HORUS homepage is preserved. The new route has not yet passed its own deployment and browser QA, and it is not the production `hrus.ir` website.
 
 ## Experience and visual system
 
@@ -38,11 +38,11 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 
 ## Preview deployment and verification
 
-The `horus-biography-preview` branch deploys to GitHub Pages through `.github/workflows/pages.yml`.
+The earlier root-level biography preview passed a full QA baseline in run #275. Those results are historical evidence for the design and interactions, not proof that the new `/bio/` route is deployed or verified.
 
-Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+Historical successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
 
-Verified in run #275:
+Verified on the previous root-level preview in run #275:
 - Static validation and responsive portrait generation passed.
 - GitHub Pages deployment completed successfully.
 - Playwright/Chromium passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
@@ -60,11 +60,12 @@ Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnost
 
 ## Local development
 
-The page is static and has no paid API or backend requirement. Serve the repository root with any static HTTP server.
+The page is static and has no paid API or backend requirement. Serve the `bio/` directory with any static HTTP server.
 
-Run static checks:
+Run static checks from the `bio/` directory:
 
 ```bash
+cd bio
 node tests/founder-experience.test.mjs
 node --check script.js
 node --check scroll-experience.js
@@ -76,7 +77,7 @@ The browser audit runs in GitHub Actions with Playwright, Chromium, and axe-core
 
 ## Production promotion boundary
 
-The current GitHub Pages preview is deployed and publicly shareable. The production website source and deployment route for `hrus.ir` have not been verified, so this repository must not be merged into `main` or treated as a production replacement.
+The previous root-level preview was deployed. The corrected `/bio/` route is proposed in draft PR #3 and has not yet completed route-specific deployment and QA. The production website source and deployment route for `hrus.ir` have not been verified, so this branch must not be treated as a production replacement.
 
 If the production source remains unavailable, an independent hostname such as `bio.hrus.ir` is a possible static-hosting route. It requires owner-controlled DNS and GitHub domain verification. Before promotion:
 1. Confirm the final hostname and DNS owner.
@@ -88,3 +89,12 @@ If the production source remains unavailable, an independent hostname such as `b
 7. Keep this preview available until production verification is complete.
 
 Official reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site
+
+
+## Current route migration status
+
+- Target branch: `horus-bio-route`; draft PR: https://github.com/alireza11dast-svg/crispy-octo-journey/pull/3
+- Existing homepage content remains at the repository root; the proposed navigation includes a relative link to `bio/`.
+- GitHub Actions runs #280 and #281 ended before a runner was assigned and before any workflow step executed. This is an infrastructure/startup failure, not a passed route test and not evidence of a test assertion failure.
+- Route-specific deployment, browser/accessibility QA, Lighthouse, and manual screen-reader acceptance remain pending.
+- Do not merge this PR or promote to `hrus.ir` until the route-specific checks pass.
