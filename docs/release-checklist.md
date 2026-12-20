@@ -1,29 +1,35 @@
 # HORUS Founder Page — Release Checklist
 
-## 1. Content and assets
+## 1. Identity, content and assets
 
-- [x] One founder portrait gallery in the biography section.
-- [x] Retired duplicate portrait/visual experiment sections excluded from the current release.
+- [x] Correct founder name is «علیرضا دستمال‌بافی» in visible copy, metadata, social titles, and Person structured data.
+- [x] The incorrect first name «حسام» is absent from the page.
+- [x] Founder photos are prominent in the opening hero and biography gallery.
 - [x] Three supplied founder photos and one archived portrait included.
-- [x] Original portrait source pixels retained; transparent responsive WebP derivatives generated at build time.
+- [x] Original portrait source pixels and facial details retained; transparent responsive WebP derivatives generated at build time.
 - [x] 14 public Telegram media posts are click-to-load and retain source links.
 - [x] Public channel identity and administrator/contact account are kept separate.
 - [x] Project statuses remain visible; unfinished work is not represented as completed.
 - [ ] Owner-supplied project-specific PNG logos still need to be added and mapped. Existing marks are not falsely presented as supplied logos.
 
-## 2. Responsive layout and interaction
+## 2. Scrolling and interaction
 
-- [x] Automated browser audit at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
-- [x] No horizontal overflow at all five tested viewports.
-- [x] Founder navigation, portrait controls, RTL keyboard navigation, Home/End, touch swipe, and scroll-linked mini portrait covered by the browser audit.
+- [x] Vertical page scrolling remains native and unobstructed.
+- [x] Portfolio uses native horizontal scrolling with snap points.
+- [x] Portfolio supports touch/trackpad, Shift+wheel, previous/next controls, progress indicator, and RTL keyboard navigation.
+- [x] All 14 portfolio cards revealed successfully at all five browser-audit viewport sizes.
+- [x] Biography chapters use restrained diagonal reveal transitions tied to vertical scroll.
+- [x] Founder gallery supports buttons, RTL keyboard navigation, Home/End, and touch swipe.
+- [x] Portrait gallery synchronizes with biography chapters.
+- [x] No horizontal overflow at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
+- [x] No page JavaScript errors in the latest browser audit.
 - [x] Optional sound is off by default.
 - [x] Telegram embeds load only after explicit visitor action.
-- [x] No page JavaScript errors in the latest browser audit.
-- [x] Custom cursor has two elements, no trail nodes, and alignment within 2 CSS px on audited desktop viewports.
 
 ## 3. Accessibility
 
 - [x] axe reported zero violations at all five audited viewport sizes.
+- [x] Horizontal rail has accessible region labeling, progress semantics, and keyboard controls.
 - [x] Reduced-motion and coarse-pointer behavior are implemented.
 - [ ] Manual screen-reader review remains a human acceptance check before production promotion.
 
@@ -34,10 +40,10 @@
 - [x] CSS fallback is provided if Canvas 2D context creation fails.
 - [x] Hero portrait uses responsive `srcset`/`sizes`.
 - [x] Responsive transparent WebP assets are generated at build time.
-- [x] Latest Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
-- [x] Latest Lighthouse desktop: all categories 100.
-- [x] Latest lab metrics: mobile LCP 1,919 ms / CLS 0.053 / TBT 5 ms / FCP 1,632 ms; desktop LCP 470 ms / CLS 0.015 / TBT 0 ms.
-- [ ] Network dependency-tree insight remains a non-blocking Lighthouse diagnostic for future optimization.
+- [x] Latest Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
+- [x] Latest Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+- [x] Latest lab metrics: mobile LCP 1,857 ms / CLS 0.0062 / TBT 23 ms / FCP 1,554 ms; desktop LCP 476 ms / CLS 0.0196 / TBT 0 ms / FCP 458 ms.
+- [ ] Non-blocking Lighthouse diagnostics remain: network dependency-tree insight (mobile and desktop) and forced-reflow insight (desktop).
 
 ## 5. SEO and social metadata
 
@@ -48,8 +54,8 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest workflow run #254 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779
-- [x] Browser screenshots and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779/artifacts/17324258391
+- [x] Latest workflow run #265 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161
+- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161/artifacts/17370153436
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
