@@ -271,8 +271,9 @@ try {
     await page.waitForTimeout(100);
     const beforeNext = Number(await page.locator('[data-portfolio-rail]').getAttribute('data-active-index') || 0);
     await railNext.click();
-    const afterNext = await page.waitForFunction(() => Number(document.querySelector('[data-portfolio-rail]')?.dataset.activeIndex || 0) > 0, null, { timeout: 5000 }).then(() => Number(page.locator('[data-portfolio-rail]').getAttribute('data-active-index'))).catch(() => null);
-    if (afterNext === null || afterNext === beforeNext) {
+    const nextMoved = await page.waitForFunction(() => Number(document.querySelector('[data-portfolio-rail]')?.dataset.activeIndex || 0) > 0, null, { timeout: 5000 }).then(() => true).catch(() => false);
+    const afterNext = Number(await page.locator('[data-portfolio-rail]').getAttribute('data-active-index') || 0);
+    if (!nextMoved || afterNext === beforeNext) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio rail next control did not move to another card.', beforeNext, afterNext });
     }
