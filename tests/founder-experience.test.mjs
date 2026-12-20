@@ -176,11 +176,11 @@ assert.doesNotMatch(html, /حسام/, 'the removed first name does not appear an
 assert.match(html, /علیرضا دستمال‌بافی/, 'the corrected founder name appears in page metadata and copy');
 assert.match(html, /<h2>علیرضا<br>/, 'the founder display name is corrected');
 assert.match(html, /data-portfolio-rail/, 'portfolio has an accessible horizontal scrolling rail');
-assert.match(html, /data-portfolio-prev/ && /data-portfolio-next/, 'portfolio rail has functional previous and next controls');
+assert.ok(html.includes('data-portfolio-prev') && html.includes('data-portfolio-next'), 'portfolio rail has functional previous and next controls');
 assert.match(luxuryScrollCss, /scroll-snap-type:x mandatory/, 'portfolio rail uses horizontal snap scrolling');
 assert.match(luxuryScrollCss, /\.hero-founder-portrait img\{max-height:720px/, 'founder hero portrait has increased visual scale');
 assert.match(luxuryScrollCss, /\.founder-portrait-frame\{width:min\(100%,540px\)/, 'founder gallery frame is enlarged');
 assert.match(luxuryScrollCss, /translate3d\(24px,18px,0\) rotate\(-\.8deg\)/, 'story chapters enter on a diagonal path');
 assert.match(scrollExperienceScript, /data-portfolio-next/, 'horizontal rail next control is wired');
-assert.match(scrollExperienceScript, /ArrowLeft/ && /ArrowRight/, 'horizontal rail supports keyboard navigation');
+assert.ok(scrollExperienceScript.includes('ArrowLeft') && scrollExperienceScript.includes('ArrowRight'), 'horizontal rail supports keyboard navigation');
 assert.match(scrollExperienceScript, /scrollIntoView/, 'horizontal rail uses native scroll snapping and visibility');
