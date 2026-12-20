@@ -255,6 +255,29 @@ try {
     }
     report.portfolioRevealAudit = report.portfolioRevealAudit || [];
     report.portfolioRevealAudit.push({ viewport: viewport.name, mediaCardCount, revealedMediaCards });
+    const railMetrics = await page.locator('[data-portfolio-rail]').evaluate(element => ({
+      width: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+      activeIndex: Number(element.dataset.activeIndex || 0),
+      direction: getComputedStyle(element).direction
+    }));
+    if (railMetrics.scrollWidth <= railMetrics.width + 2) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio rail does not expose a horizontal scroll area.', railMetrics });
+    }
+    const railNext = page.locator('[data-portfolio-next]');
+    const railPrevious = page.locator('[data-portfolio-prev]');
+    await railPrevious.click();
+    await page.waitForFunction(() => Number(document.querySelector('[data-portfolio-rail]')?.dataset.activeIndex || 0) < 13, null, { timeout: 5000 }).catch(() => {});
+    await page.locator('[data-portfolio-rail]').focus();
+    await page.keyboard.press(railMetrics.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+    const railKeyboardIndex = await page.locator('[data-portfolio-rail]').getAttribute('data-active-index');
+    if (!railKeyboardIndex || Number(railKeyboardIndex) <= 0) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio rail keyboard navigation did not advance.', railMetrics, railKeyboardIndex });
+    }
+    report.portfolioHorizontalRailAudit = { viewport: viewport.name, ...railMetrics, keyboardIndex: railKeyboardIndex };
+
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForTimeout(140);
     await page.screenshot({ path: artifactDir + '/' + viewport.name + '-viewport.png', fullPage: false, animations: 'disabled' });
