@@ -1,29 +1,33 @@
 # HORUS Founder Biography
 
-A Persian-first, responsive founder biography and selected-work page for HORUS.
+A Persian-first, responsive biography and selected-work page for HORUS.
 
 **Live preview:** https://alireza11dast-svg.github.io/crispy-octo-journey/
 
-This is an independently deployed public preview on the `horus-biography-preview` branch. It is not the production `hrus.ir` website and is not merged into `main`.
+The founder's correct display name is **علیرضا دستمال‌بافی**. The first name «حسام» is not used in this project.
+
+This is an independently deployed public preview on `horus-biography-preview`. It is not the production `hrus.ir` website and is not merged into `main`.
 
 ## Experience and visual system
 
 - One continuous founder biography and portfolio experience.
-- Dark forest-green textured background with restrained jade and bronze lighting.
-- A single Canvas 2D backdrop: one reusable 192×192 grain tile, drawn on load and viewport resize only. No WebGL renderer, continuous animation loop, scroll reaction, or pointer-driven background parallax.
-- Simplified custom pointer with one ring and one center dot; disabled for coarse pointers and reduced-motion preferences.
-- One founder portrait gallery in the biography section.
-- Three supplied founder portraits plus one archived portrait. Original portrait pixels are retained; transparent responsive WebP derivatives are generated at build time.
+- Dark forest-green textured background with restrained jade and warm bronze accents.
+- Founder portraits are prominent in the hero and the dedicated biography gallery.
+- Three supplied founder portraits plus one archived portrait. Original image pixels and facial details are preserved; transparent responsive WebP derivatives are generated at build time.
 - Portrait navigation supports buttons, RTL keyboard arrows, Home/End, touch swipe, and story-scroll synchronization.
+- The full page uses vertical scrolling; the 14-card portfolio is a native horizontal snap rail with touch/trackpad scrolling, Shift+wheel, previous/next buttons, progress indicator, and keyboard navigation.
+- Biography chapters use restrained diagonal reveal transitions tied to normal vertical reading. Native wheel/touch input is not hijacked.
+- The background is one Canvas 2D draw on load and resize using one reusable 192×192 grain tile. No WebGL renderer, continuous animation loop, or pointer/scroll-reactive background.
+- Custom pointer uses one ring and one center dot; disabled for coarse pointers and reduced-motion preferences.
 - Optional interaction audio is off by default.
 - 14 public Telegram media posts are click-to-load and link to their source posts.
-- Portfolio project statuses are retained; missing project-specific PNG logos are not fabricated or replaced with unrelated brand marks.
+- Portfolio project statuses are retained. Missing project-specific PNG logos are not fabricated or replaced with unrelated brand marks.
 
 ## Repository structure
 
 - `index.html` — page structure, metadata, biography, portfolio, and contact links.
-- `style.css`, `layout-polish.css`, `portrait-presence.css`, `visual-refinement.css` — visual system and responsive presentation.
-- `script.js`, `portrait-presence.js`, `scene.js` — interactions, scroll-linked portrait presence, and static Canvas 2D backdrop.
+- `style.css`, `layout-polish.css`, `portrait-presence.css`, `visual-refinement.css`, `luxury-scroll.css` — visual system, responsive layout, and scroll presentation.
+- `script.js`, `portrait-presence.js`, `scroll-experience.js`, `scene.js` — interactions, portrait presence, horizontal portfolio rail, and static Canvas 2D backdrop.
 - `assets/founder/` and `assets/incoming/` — original portrait assets.
 - `assets/optimized/` — build-generated responsive WebP portraits and social preview image.
 - `docs/portfolio-media-map.md` — source and mapping notes for portfolio media.
@@ -36,21 +40,23 @@ This is an independently deployed public preview on the `horus-biography-preview
 
 The `horus-biography-preview` branch deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-The workflow validates static references and assets, generates responsive transparent WebP portraits, deploys the page, runs Playwright/Chromium at desktop, laptop, tablet, mobile, and narrow-mobile sizes, runs axe accessibility checks, runs mobile and desktop Lighthouse audits, and uploads evidence.
+Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161
 
-Latest successful run: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779
-
-Verified in run #254:
-- Browser audit passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
-- No horizontal overflow at the five tested viewports.
-- Zero axe violations at the five tested viewports.
+Verified in run #265:
+- Static validation and responsive portrait generation passed.
+- GitHub Pages deployment completed successfully.
+- Playwright/Chromium passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
+- No horizontal document overflow at the five tested viewports.
+- All 14 portfolio cards revealed successfully at all five viewport sizes.
+- Horizontal portfolio rail controls and RTL keyboard navigation passed.
+- axe accessibility audit: zero violations at all five viewport sizes.
 - No page JavaScript errors.
-- Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
-- Lighthouse desktop: all four categories 100.
-- Mobile lab metrics: LCP 1,919 ms, CLS 0.053, TBT 5 ms, FCP 1,632 ms.
-- Desktop lab metrics: LCP 470 ms, CLS 0.015, TBT 0 ms.
+- Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+- Mobile lab metrics: LCP 1,857 ms, CLS 0.0062, TBT 23 ms, FCP 1,554 ms.
+- Desktop lab metrics: LCP 476 ms, CLS 0.0196, TBT 0 ms, FCP 458 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. The remaining non-blocking diagnostic is the network dependency-tree insight. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50524900779/artifacts/17324258391
+Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics include network dependency-tree insight on both devices and forced-reflow insight on desktop. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161/artifacts/17370153436
 
 ## Local development
 
@@ -61,8 +67,9 @@ Run static checks:
 ```bash
 node tests/founder-experience.test.mjs
 node --check script.js
-node --check scene.js
+node --check scroll-experience.js
 node --check portrait-presence.js
+node --check scene.js
 ```
 
 The browser audit runs in GitHub Actions with Playwright, Chromium, and axe-core Playwright. Lighthouse reports are generated in the same workflow.
