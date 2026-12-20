@@ -160,7 +160,7 @@ assert.equal((html.match(/<picture class="founder-picture">/g) || []).length, 4,
 assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 6, 'four gallery sources, hero responsive srcset, and persistent mini source are wired');
 assert.match(layout, /\.founder-picture\s*\{/, 'responsive picture layout is styled in the release override sheet');
 
-assert.match(html, /og:image" content="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\/assets\/optimized\/horus-founder-card\.png"/, 'Open Graph image points to a generated 1200x630 social card');
+assert.match(html, /og:image" content="https:\/\/alireza11dast-svg\.github\.io\/crispy-octo-journey\/bio\/assets\/optimized\/horus-founder-card\.png"//, 'Open Graph image points to a generated 1200x630 social card');
 assert.match(html, /twitter:card" content="summary_large_image"/, 'social cards use a large image preview');
 assert.ok(optimizer.includes('def build_social_card'), 'build pipeline generates a branded social card from the preserved portrait');
 
