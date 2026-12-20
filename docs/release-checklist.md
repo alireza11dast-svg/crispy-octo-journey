@@ -17,10 +17,10 @@
 - [x] Vertical page scrolling remains native and unobstructed.
 - [x] Portfolio uses native horizontal scrolling with snap points.
 - [x] Portfolio supports touch/trackpad, Shift+wheel, previous/next controls, progress indicator, and RTL keyboard navigation.
-- [x] All 14 portfolio cards revealed successfully at all five browser-audit viewport sizes.
 - [x] Biography chapters use restrained diagonal reveal transitions tied to vertical scroll.
 - [x] Founder gallery supports buttons, RTL keyboard navigation, Home/End, and touch swipe.
 - [x] Portrait gallery synchronizes with biography chapters.
+- [x] All 14 portfolio cards revealed successfully at all five browser-audit viewport sizes.
 - [x] No horizontal overflow at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
 - [x] No page JavaScript errors in the latest browser audit.
 - [x] Optional sound is off by default.
@@ -42,8 +42,8 @@
 - [x] Responsive transparent WebP assets are generated at build time.
 - [x] Latest Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
 - [x] Latest Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- [x] Latest lab metrics: mobile LCP 1,857 ms / CLS 0.0062 / TBT 23 ms / FCP 1,554 ms; desktop LCP 476 ms / CLS 0.0196 / TBT 0 ms / FCP 458 ms.
-- [ ] Non-blocking Lighthouse diagnostics remain: network dependency-tree insight (mobile and desktop) and forced-reflow insight (desktop).
+- [x] Latest lab metrics: mobile LCP 1,781 ms / CLS 0.0062 / TBT 18 ms / FCP 1,548 ms; desktop LCP 455 ms / CLS 0.0196 / TBT 0 ms / FCP 455 ms.
+- [ ] Non-blocking Lighthouse diagnostic remains: network dependency-tree insight on mobile and desktop.
 
 ## 5. SEO and social metadata
 
@@ -54,8 +54,8 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest workflow run #265 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161
-- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637477161/artifacts/17370153436
+- [x] Latest workflow run #270 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153
+- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153/artifacts/17370867981
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
