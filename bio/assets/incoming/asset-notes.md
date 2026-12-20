@@ -21,8 +21,8 @@ The retired multi-frame composition images and scene-board images have been remo
 
 ## Interaction and performance
 
-- The site-wide liquid-metal surface uses OGL 1.0.11 (Unlicense) and a procedurally displaced indexed mesh.
-- The portrait halo is a 3D-styled CSS ring with layered specular highlights, depth shadows, pointer tilt and scroll-linked motion.
+- The site-wide background is rendered with Canvas 2D: one draw on initial load and a debounced redraw on viewport resize. A reusable 192×192 grain tile supplies texture. There is no OGL/WebGL renderer, continuous animation loop, or pointer/scroll-reactive background.
+- The portrait halo is a 3D-styled CSS ring with layered specular highlights and depth shadows. Portrait presentation may respond to pointer and chapter/scroll state independently of the static site background.
 - Portrait navigation works by direct buttons, previous/next, touch swipe and keyboard.
 - Sound is synthesized locally with the Web Audio API and remains opt-in.
 - Reduced-motion preferences, mobile density and a CSS fallback are supported.
