@@ -51,12 +51,12 @@ Verified in run #270:
 - Horizontal portfolio previous/next controls, RTL keyboard navigation, and Shift+wheel scrolling passed.
 - axe accessibility audit: zero violations at all five viewport sizes.
 - No page JavaScript errors.
-- Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
 - Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- Mobile lab metrics: LCP 1,781 ms, CLS 0.0062, TBT 18 ms, FCP 1,548 ms.
-- Desktop lab metrics: LCP 455 ms, CLS 0.0196, TBT 0 ms, FCP 455 ms.
+- Mobile lab metrics: LCP 1,899 ms, CLS 0.00006, TBT 119 ms, FCP 1,530 ms.
+- Desktop lab metrics: LCP 441 ms, CLS 0.0082, TBT 0 ms, FCP 441 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. The remaining non-blocking diagnostic is the network dependency-tree insight on mobile and desktop. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50637988153/artifacts/17370867981
+Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in this run: forced reflow and network dependency-tree insights on mobile and desktop; mobile also reports a 210 ms maximum-potential-FID estimate. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50638267251/artifacts/17370848640
 
 ## Local development
 
