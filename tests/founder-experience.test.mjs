@@ -10,6 +10,8 @@ const optimizer = readFileSync('scripts/optimize-portraits.py', 'utf8');
 const visualRefinementCss = readFileSync('visual-refinement.css', 'utf8');
 const portraitPresenceCss = readFileSync('portrait-presence.css', 'utf8');
 const portraitPresenceScript = readFileSync('portrait-presence.js', 'utf8');
+const luxuryScrollCss = readFileSync('luxury-scroll.css', 'utf8');
+const scrollExperienceScript = readFileSync('scroll-experience.js', 'utf8');
 
 const portraits = [
   'assets/incoming/Blue Japan Football Jersey Portrait.png',
@@ -168,3 +170,17 @@ assert.equal((html.match(/class="media-details"/g)||[]).length,14,'fourteen medi
 assert.equal((html.match(/class="project-detail"/g)||[]).length,10,'ten project descriptions are disclosed on demand');
 assert.ok(visualRefinementCss.includes('--horus-ink:#0B1718'),'new evergreen palette is active');
 assert.ok(visualRefinementCss.includes('font-size:clamp(16px'),'larger body typography is active');
+
+assert.ok(html.includes('luxury-scroll.css') && html.includes('scroll-experience.js'), 'premium scroll experience assets are loaded');
+assert.doesNotMatch(html, /حسام/, 'the removed first name does not appear anywhere in the biography page');
+assert.match(html, /علیرضا دستمال‌بافی/, 'the corrected founder name appears in page metadata and copy');
+assert.match(html, /<h2>علیرضا<br>/, 'the founder display name is corrected');
+assert.match(html, /data-portfolio-rail/, 'portfolio has an accessible horizontal scrolling rail');
+assert.match(html, /data-portfolio-prev/ && /data-portfolio-next/, 'portfolio rail has functional previous and next controls');
+assert.match(luxuryScrollCss, /scroll-snap-type:x mandatory/, 'portfolio rail uses horizontal snap scrolling');
+assert.match(luxuryScrollCss, /\.hero-founder-portrait img\{max-height:720px/, 'founder hero portrait has increased visual scale');
+assert.match(luxuryScrollCss, /\.founder-portrait-frame\{width:min\(100%,540px\)/, 'founder gallery frame is enlarged');
+assert.match(luxuryScrollCss, /translate3d\(24px,18px,0\) rotate\(-\.8deg\)/, 'story chapters enter on a diagonal path');
+assert.match(scrollExperienceScript, /data-portfolio-next/, 'horizontal rail next control is wired');
+assert.match(scrollExperienceScript, /ArrowLeft/ && /ArrowRight/, 'horizontal rail supports keyboard navigation');
+assert.match(scrollExperienceScript, /scrollIntoView/, 'horizontal rail uses native scroll snapping and visibility');
