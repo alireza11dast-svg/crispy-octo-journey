@@ -10,7 +10,8 @@
 - [x] 14 public Telegram media posts are click-to-load and retain source links.
 - [x] Public channel identity and administrator/contact account are kept separate.
 - [x] Project statuses remain visible; unfinished work is not represented as completed.
-- [ ] Owner-supplied project-specific PNG logos still need to be added and mapped. Existing marks are not falsely presented as supplied logos.
+- [x] All 14 media cards reference existing project-specific SVG identity artwork in the repository.
+- [ ] Any additional owner-supplied original PNG logo files should be added only if they exist and are approved; they are not required for the currently mapped SVG artwork.
 
 ## 2. Scrolling and interaction
 
@@ -54,7 +55,8 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest workflow run #275 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+- [x] Latest full QA run #275 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+- [x] Latest documentation-refresh deployment completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50641674639
 - [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
