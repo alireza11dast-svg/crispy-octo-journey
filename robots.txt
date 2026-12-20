@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alireza11dast-svg.github.io/crispy-octo-journey/sitemap.xml
