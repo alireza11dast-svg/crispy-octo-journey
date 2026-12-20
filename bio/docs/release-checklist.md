@@ -1,5 +1,8 @@
 # HORUS Founder Page — Release Checklist
 
+> The interaction and design checkmarks below record the previously verified root-level preview baseline (run #275). They do not certify the relocated `/bio/` route. Route-specific deployment and QA remain pending until GitHub Actions can obtain a runner.
+
+
 ## 1. Identity, content and assets
 
 - [x] Correct founder name is «علیرضا دستمال‌بافی» in visible copy, metadata, social titles, and Person structured data.
@@ -48,19 +51,29 @@
 
 ## 5. SEO and social metadata
 
+- [x] Biography canonical, Open Graph, Twitter, and Person/Organization schema URLs target the `/bio/` route in the proposed branch.
+- [x] Root sitemap includes both the homepage and `/bio/`.
+- [ ] Verify route metadata and social image URLs against the deployed route after successful deployment.
+
 - [x] Preview canonical, Open Graph, Twitter, Person/Organization structured-data URLs, and sitemap identify the GitHub Pages preview.
 - [x] `robots.txt` permits crawling and references the preview sitemap.
 - [ ] Before production promotion, update canonical, Open Graph, Twitter, schema IDs/URLs, social image URLs, and sitemap together to the approved production hostname.
 - [ ] Confirm the preview and production versions do not compete as duplicate canonical pages.
 
-## 6. Release and production boundary
+## 6. Route migration, release and production boundary
 
-- [x] Latest full QA run #275 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
-- [x] Latest documentation-refresh deployment completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50641674639
-- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
-- [x] Public GitHub Pages preview is deployed.
-- [x] `main` remains unchanged; preview branch remains isolated.
-- [x] `hrus.ir` production content and DNS have not been changed.
+- [x] New branch `horus-bio-route` is based on the current `main` head and places the biography in `bio/`.
+- [x] Existing homepage files remain at the repository root; the proposed homepage navigation links to `bio/`.
+- [x] Draft PR #3 opened: https://github.com/alireza11dast-svg/crispy-octo-journey/pull/3
+- [x] Superseded root-replacement PR #1 closed to prevent accidental homepage replacement.
+- [x] Root `robots.txt` and `sitemap.xml` include the homepage and biography route.
+- [ ] Route-specific GitHub Pages deployment and browser/accessibility/Lighthouse QA.
+- [ ] Manual screen-reader review remains a human acceptance check before production promotion.
 - [ ] Verify the actual production website source repository or approved deployment route.
 - [ ] If using `bio.hrus.ir`, complete owner-controlled DNS verification, GitHub Pages custom-domain configuration, and HTTPS validation.
 - [ ] Re-run the full QA workflow on the final production hostname.
+
+Historical baseline evidence (root-level biography preview only):
+- Run #275: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+- Browser/Lighthouse artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
+- Route migration runs #280–#284 ended before runner assignment and before any workflow step executed: https://github.com/alireza11dast-svg/crispy-octo-journey/actions
