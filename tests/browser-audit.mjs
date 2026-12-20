@@ -285,7 +285,7 @@ try {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Portfolio rail keyboard navigation did not advance.', railMetrics, railKeyboardIndex });
     }
-    report.portfolioHorizontalRailAudit = { viewport: viewport.name, ...railMetrics, beforeNext, afterNext, keyboardIndex: railKeyboardIndex };
+    const portfolioRailAudit = { viewport: viewport.name, ...railMetrics, beforeNext, afterNext, keyboardIndex: railKeyboardIndex };
     const railBeforeWheel = await page.locator('[data-portfolio-rail]').evaluate(element => element.scrollLeft);
     await page.locator('[data-portfolio-rail]').evaluate(element => element.dispatchEvent(new WheelEvent('wheel', { bubbles:true, cancelable:true, deltaY:180, deltaX:0, shiftKey:true })));
     await page.waitForTimeout(100);
@@ -294,7 +294,9 @@ try {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Shift+wheel did not move the horizontal portfolio rail.', railBeforeWheel, railAfterWheel });
     }
-    report.portfolioHorizontalRailAudit.shiftWheelDelta = Number((railAfterWheel - railBeforeWheel).toFixed(2));
+    portfolioRailAudit.shiftWheelDelta = Number((railAfterWheel - railBeforeWheel).toFixed(2));
+    report.portfolioHorizontalRailAudit = report.portfolioHorizontalRailAudit || [];
+    report.portfolioHorizontalRailAudit.push(portfolioRailAudit);
 
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForTimeout(140);
