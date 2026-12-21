@@ -22,6 +22,7 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 - Optional interaction audio is off by default.
 - 14 public Telegram media posts are click-to-load and link to their source posts.
 - Portfolio project statuses are retained. Missing project-specific PNG logos are not fabricated or replaced with unrelated brand marks.
+- The project index explicitly includes Body Anatomy Atlas and Dental Atlas, with concise descriptions of their interactive 3D structures.
 
 ## Repository structure
 
