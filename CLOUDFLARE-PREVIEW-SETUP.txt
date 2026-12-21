@@ -1,24 +1,36 @@
-HORUS BIO | CLOUDFLARE PAGES PREVIEW
+HORUS BIO | CLOUDFLARE WORKERS STATIC ASSETS PREVIEW
 
-Dedicated preview branch: horus-bio-cloudflare-preview
+Existing Cloudflare service: horus-bio-preview
 Repository: alireza11dast-svg/crispy-octo-journey
-Cloudflare Pages project name: horus-bio-preview
-Production branch for this separate Pages preview project: horus-bio-cloudflare-preview
+Dedicated preview branch: horus-bio-cloudflare-preview
 Root directory: /
-Framework preset: None
-Build command: leave blank
-Build output directory: .
+Build command: node build-preview.mjs
+Deploy command: npx wrangler deploy
 
-This branch is separate from main and from the draft PR branch. It preserves the root HORUS homepage and serves the founder biography at /bio/.
+This is an existing Workers Builds service, not a Pages project. Keep the same service name. The Wrangler configuration deploys the generated dist/ directory as Workers Static Assets. The build script copies only the existing HORUS homepage, /bio/ route, required styles, headers, redirects, robots.txt, and sitemap.xml into dist/. It intentionally excludes repository docs, tests, and Git metadata.
 
-Dashboard path: Workers & Pages -> Create application -> Pages -> Import an existing Git repository. Select only this repository. If Cloudflare asks to install/authorize its GitHub App, grant repository access only to alireza11dast-svg/crispy-octo-journey; do not grant unrelated repositories or change account-wide settings. Select horus-bio-cloudflare-preview as the production branch for this separate preview project. Cloudflare Git integration can deploy custom branches without changing a different project's production deployment.
+Dashboard settings for this service:
+1. Open Workers & Pages -> horus-bio-preview -> Settings -> Builds.
+2. Set the production branch to horus-bio-cloudflare-preview.
+3. Set the build command to: node build-preview.mjs
+4. Keep the deploy command: npx wrangler deploy
+5. Keep root directory: /
+6. Save. Do not change domains, routes, DNS, or account-wide settings.
+7. Trigger a build only after confirming the branch and commands above.
 
-The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. robots.txt allows crawling so crawlers can read that response header. The sitemap is intentionally empty until the actual Pages hostname or approved custom domain is confirmed.
+The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. The /bio/ HTML also carries noindex metadata. The /bio -> /bio/ redirect is included in the static asset output.
 
-The preview biography intentionally omits canonical, og:url, absolute social-image URLs, and hostname-bound JSON-LD identifiers until Cloudflare supplies its real hostname. Its remaining Person/Organization JSON-LD contains no guessed page or asset URLs. After deployment, add canonical, Open Graph, Twitter image, page/asset URLs, and sitemap together using that exact hostname; keep noindex until production approval.
+The service's workers.dev preview URL is separate from hrus.ir. Do not add a custom domain, change hrus.ir DNS, merge draft PR #3, or alter the live homepage as part of this preview deployment.
 
-Do not add a custom domain, change hrus.ir DNS, merge the draft PR, or point the live homepage at this project as part of this preview deployment.
+After the first successful deployment:
+- Record the exact workers.dev hostname.
+- Test / and /bio/ on desktop and mobile.
+- Verify the 404 behavior, redirect, robots headers, and all local asset requests.
+- Run browser accessibility and Lighthouse checks against the deployed /bio/ route.
+- Keep noindex until the owner explicitly approves production promotion.
 
 Official Cloudflare references:
-https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/
-https://developers.cloudflare.com/pages/configuration/preview-deployments/
+https://developers.cloudflare.com/workers/static-assets/
+https://developers.cloudflare.com/workers/ci-cd/builds/
+https://developers.cloudflare.com/workers/static-assets/headers/
+https://developers.cloudflare.com/workers/static-assets/redirects/
