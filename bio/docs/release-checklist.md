@@ -68,7 +68,7 @@
 - [x] Existing homepage files remain at the repository root; the proposed homepage navigation links to `bio/`.
 - [x] Draft PR #3 opened: https://github.com/alireza11dast-svg/crispy-octo-journey/pull/3
 - [x] Superseded root-replacement PR #1 closed to prevent accidental homepage replacement.
-- [x] Root `robots.txt` and `sitemap.xml` include the homepage and biography route.
+- [x] Preview `robots.txt` permits crawlers to read the noindex response header; preview `sitemap.xml` remains empty until the deployed hostname is confirmed.
 - [ ] Cloudflare Pages preview deployment and route-specific browser/accessibility/Lighthouse QA.
 - [ ] Manual screen-reader review remains a human acceptance check before production promotion.
 - [ ] Verify the actual production website source repository or approved deployment route.
