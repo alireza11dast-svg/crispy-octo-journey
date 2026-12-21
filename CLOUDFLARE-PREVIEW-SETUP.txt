@@ -7,16 +7,27 @@ Root directory: /
 Build command: node build-preview.mjs
 Deploy command: npx wrangler deploy
 
-This is an existing Workers Builds service, not a Pages project. Keep the same service name. The Wrangler configuration deploys the generated dist/ directory as Workers Static Assets. The build script copies only the existing HORUS homepage, /bio/ route, required styles, headers, redirects, robots.txt, and sitemap.xml into dist/. It intentionally excludes repository docs, tests, and Git metadata.
+This is an existing Workers Builds service, not a Pages project. Keep the same service name. The Wrangler configuration deploys the generated dist/ directory as Workers Static Assets.
 
-Dashboard settings for this service:
+The build script performs these steps on every clean checkout:
+1. Uses the pinned Python runtime from .python-version (3.12.10).
+2. Creates a temporary isolated Python environment.
+3. Installs Pillow==11.3.0 in that temporary environment.
+4. Runs bio/scripts/optimize-portraits.py to generate 12 responsive transparent WebP files and the HORUS social-card PNG.
+5. Copies the homepage, /bio/ route, generated portrait assets, required styles, headers, redirects, robots.txt, and sitemap.xml into dist/.
+6. Verifies the generated portrait assets and dist/bio/index.html before deployment.
+
+No paid API, account-wide setting, or production hostname is required for this preview build. The temporary Python environment is removed after portrait generation.
+
+Dashboard settings for this existing service:
 1. Open Workers & Pages -> horus-bio-preview -> Settings -> Builds.
-2. Set the production branch to horus-bio-cloudflare-preview.
-3. Set the build command to: node build-preview.mjs
-4. Keep the deploy command: npx wrangler deploy
-5. Keep root directory: /
-6. Save. Do not change domains, routes, DNS, or account-wide settings.
-7. Trigger a build only after confirming the branch and commands above.
+2. Connect the existing GitHub repository if it is not already connected.
+3. Set the production branch to horus-bio-cloudflare-preview.
+4. Set the build command to: node build-preview.mjs
+5. Keep the deploy command: npx wrangler deploy
+6. Keep root directory: /
+7. Save. Do not change domains, routes, DNS, or account-wide settings.
+8. Trigger a build only after confirming the branch and commands above.
 
 The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. The /bio/ HTML also carries noindex metadata. The /bio -> /bio/ redirect is included in the static asset output.
 
@@ -32,5 +43,6 @@ After the first successful deployment:
 Official Cloudflare references:
 https://developers.cloudflare.com/workers/static-assets/
 https://developers.cloudflare.com/workers/ci-cd/builds/
+https://developers.cloudflare.com/workers/ci-cd/builds/build-image/
 https://developers.cloudflare.com/workers/static-assets/headers/
 https://developers.cloudflare.com/workers/static-assets/redirects/
