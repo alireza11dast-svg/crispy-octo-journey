@@ -181,6 +181,17 @@ try {
       report.cursorAudit.push({ viewport: viewport.name, ...pointerAudit, cursorDistance: Number.isFinite(cursorDistance) ? Number(cursorDistance.toFixed(2)) : null });
     }
 
+    const founderFacts = await page.locator('.founder-fact').evaluateAll(elements => elements.map(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return { visible: style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0,
+        insideViewport: rect.left >= -1 && rect.right <= innerWidth + 1 };
+    }));
+    if (founderFacts.length !== 2 || founderFacts.some(fact => !fact.visible || !fact.insideViewport)) {
+      failed = true;
+      report.pageErrors.push({ viewport: viewport.name, message: 'Verified founder profile facts are missing, hidden, or outside the viewport.', founderFacts });
+    }
+
     if (metrics.horizontalOverflow) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Horizontal document overflow: ' + metrics.documentWidth + 'px > ' + metrics.clientWidth + 'px' });
