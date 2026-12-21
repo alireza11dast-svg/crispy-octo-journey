@@ -63,6 +63,7 @@ jobs:
               "asset cache lifetime is bounded": "max-age=86400" in header_rules and "max-age=3600" in header_rules,
               "slash normalization redirect": "/bio /bio/ 301" in redirect_rules,
               "correct preview Worker name": '"name": "horus-bio-preview"' in wrangler,
+              "valid non-SPA not-found policy": '"not_found_handling": "none"' in wrangler,
               "Worker Preview URLs explicitly enabled": '"preview_urls": true' in wrangler,
               "Worker preview settings declared": '"previews": {}' in wrangler,
               "12 generated WebP portraits": len(webp) == 12,
