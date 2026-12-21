@@ -42,9 +42,9 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 
 The `horus-biography-preview` branch deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604
 
-Verified in run #275:
+Verified in run #297:
 - Static validation and responsive portrait generation passed.
 - GitHub Pages deployment completed successfully.
 - Playwright/Chromium passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
@@ -53,12 +53,12 @@ Verified in run #275:
 - Horizontal portfolio previous/next controls, RTL keyboard navigation, and Shift+wheel scrolling passed.
 - axe accessibility audit: zero violations at all five viewport sizes.
 - No page JavaScript errors.
-- Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse mobile: Performance 96, Accessibility 100, Best Practices 100, SEO 100.
 - Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- Mobile lab metrics: LCP 1,899 ms, CLS 0.00006, TBT 119 ms, FCP 1,530 ms.
-- Desktop lab metrics: LCP 441 ms, CLS 0.0082, TBT 0 ms, FCP 441 ms.
+- Mobile lab metrics: LCP 2,625 ms, CLS 0.0062, TBT 24 ms, FCP 1,688 ms.
+- Desktop lab metrics: LCP 514 ms, CLS 0.0196, TBT 0 ms, FCP 514 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in this run: forced reflow and network dependency-tree insights on mobile and desktop; mobile also reports a 210 ms maximum-potential-FID estimate. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
+Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in run #297: forced reflow and network dependency-tree insights on mobile and desktop. Mobile Lighthouse Performance was 96 with LCP 2,625 ms. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604/artifacts/17462952796
 
 ## Local development
 
