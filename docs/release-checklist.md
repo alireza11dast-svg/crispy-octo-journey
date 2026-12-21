@@ -37,14 +37,14 @@
 
 ## 4. Background and performance
 
-- [x] The previous WebGL/liquid-metal experiment is retired.
-- [x] Current backdrop uses a single Canvas 2D draw on load/resize with a reusable 192×192 grain tile; no continuous animation loop or pointer/scroll-driven background effect.
+- [x] Current preview backdrop uses a single Canvas 2D draw on load/resize with a reusable 192×192 grain tile; no continuous animation loop or pointer/scroll-driven background effect.
+- [ ] The previously selected OGL/WebGL liquid-metal direction is not implemented in this current preview and remains a separate design decision before production promotion.
 - [x] CSS fallback is provided if Canvas 2D context creation fails.
 - [x] Hero portrait uses responsive `srcset`/`sizes`.
 - [x] Responsive transparent WebP assets are generated at build time.
-- [x] Latest Lighthouse mobile: Performance 96, Accessibility 100, Best Practices 100, SEO 100.
-- [x] Latest Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- [x] Latest lab metrics: mobile LCP 2,625 ms / CLS 0.0062 / TBT 24 ms / FCP 1,688 ms; desktop LCP 514 ms / CLS 0.0196 / TBT 0 ms / FCP 514 ms.
+- [x] Latest Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100 (run #299, before the biography facts update).
+- [x] Latest Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100 (run #299, before the biography facts update).
+- [x] Latest lab metrics from run #299: mobile LCP 1,931 ms / CLS 0.0070 / TBT 7 ms / FCP 1,644 ms; desktop LCP 465 ms / CLS 0.0082 / TBT 0 ms / FCP 465 ms.
 - [ ] Non-blocking Lighthouse diagnostics: forced reflow and network dependency-tree insights on mobile and desktop; mobile max-potential-FID estimate is 210 ms.
 
 ## 5. SEO and social metadata
@@ -56,9 +56,9 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest full QA run #297 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604
+- [x] Latest full QA run #299 completed successfully before the verified biography facts were added: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860997259
 - [x] Latest documentation-refresh deployment completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50641674639
-- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604/artifacts/17462952796
+- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860997259/artifacts/17464506680
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
