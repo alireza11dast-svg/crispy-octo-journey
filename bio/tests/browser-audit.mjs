@@ -117,6 +117,14 @@ try {
       const frameRect = rect(frame);
       const controls = Array.from(document.querySelectorAll('[data-portrait-prev],[data-portrait-next],[data-portrait-index]')).map(rect);
       const controlsOutsideViewport = controls.some(r => !r || r.left < -1 || r.right > innerWidth + 1);
+      const headerControls = {
+        menu: rect(document.querySelector('.menu')),
+        brand: rect(document.querySelector('.brand')),
+        sound: rect(document.querySelector('.sound-toggle'))
+      };
+      const headerControlsOutsideViewport = Object.values(headerControls).some(r =>
+        r && r.width > 0 && (r.left < -1 || r.right > innerWidth + 1)
+      );
       const sceneState = sceneStage?.dataset.renderState || 'missing';
 
       return {
@@ -130,6 +138,8 @@ try {
         founder: { columns, top: founderTop, rect: rect(founder), visual: visualRect, copy: copyRect, frame: frameRect, overlaps: overlaps(visualRect, copyRect) },
         activeImage: { loaded: !!activeImage && activeImage.complete && activeImage.naturalWidth > 0, naturalWidth: activeImage?.naturalWidth || 0 },
         controlsOutsideViewport: controlsOutsideViewport,
+        headerControls,
+        headerControlsOutsideViewport,
         gallery: {
           slideCount: document.querySelectorAll('[data-portrait-slide]').length,
           activeSlide: document.querySelector('.founder-slide.is-active')?.dataset.portraitSlide ?? null,
@@ -184,6 +194,14 @@ try {
     if (metrics.horizontalOverflow) {
       failed = true;
       report.pageErrors.push({ viewport: viewport.name, message: 'Horizontal document overflow: ' + metrics.documentWidth + 'px > ' + metrics.clientWidth + 'px' });
+    }
+    if (viewport.width <= 850 && metrics.headerControlsOutsideViewport) {
+      failed = true;
+      report.pageErrors.push({
+        viewport: viewport.name,
+        message: 'A primary header control extends outside the viewport.',
+        headerControls: metrics.headerControls
+      });
     }
     if (!metrics.activeImage.loaded || metrics.gallery.slideCount !== 4 || metrics.gallery.tabCount !== 4) {
       failed = true;
