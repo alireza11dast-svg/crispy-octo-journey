@@ -123,3 +123,14 @@ The workflow is deliberately build-and-test only. It does not deploy, change DNS
 - [ ] Verify the returned `workers.dev` hostname and HTTP response behavior after the provider build succeeds.
 
 Enabling `preview_urls` in Wrangler does not, by itself, connect the repository or start a Cloudflare build. Dashboard-side Workers Builds settings remain an external prerequisite.
+
+
+## 10. Narrow-screen fix and local Worker runtime
+
+- [x] The 320px header was corrected: menu, logo, and sound controls are now constrained to the viewport.
+- [x] Browser QA now asserts that primary header controls remain inside the viewport at every mobile breakpoint.
+- [x] The updated five-viewport run passed, including the 320px header bounds assertion.
+- [x] Wrangler 4.176.1 starts the local Workers Static Assets runtime with the current compatibility date.
+- [x] Wrangler parsed the deployed output's one redirect rule and four header rules; the local `/bio/` response included `X-Robots-Tag: noindex, nofollow, noarchive`.
+- [ ] Complete the CRLF-tolerant local assertions for the image Cache-Control header and `/bio` → `/bio/` 301 redirect.
+- [ ] Run the browser and Lighthouse suite against that same local Wrangler server after the header assertions pass.
