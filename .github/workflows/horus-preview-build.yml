@@ -50,6 +50,7 @@ jobs:
           page = (root / "bio/index.html").read_text(encoding="utf-8")
           header_rules = (root / "_headers").read_text(encoding="utf-8")
           redirect_rules = (root / "_redirects").read_text(encoding="utf-8")
+          wrangler = Path("wrangler.jsonc").read_text(encoding="utf-8")
           webp = sorted((root / "bio/assets/optimized").glob("*.webp"))
 
           checks = {
@@ -61,6 +62,9 @@ jobs:
               "unversioned assets are not immutable": "immutable" not in header_rules,
               "asset cache lifetime is bounded": "max-age=86400" in header_rules and "max-age=3600" in header_rules,
               "slash normalization redirect": "/bio /bio/ 301" in redirect_rules,
+              "correct preview Worker name": '"name": "horus-bio-preview"' in wrangler,
+              "Worker Preview URLs explicitly enabled": '"preview_urls": true' in wrangler,
+              "Worker preview settings declared": '"previews": {}' in wrangler,
               "12 generated WebP portraits": len(webp) == 12,
               "social preview image generated": (root / "bio/assets/optimized/horus-founder-card.png").is_file(),
           }
