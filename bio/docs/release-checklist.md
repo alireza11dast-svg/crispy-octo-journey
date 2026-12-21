@@ -81,3 +81,17 @@ Historical baseline evidence (root-level biography preview only):
 - Run #275: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
 - Browser/Lighthouse artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
 - Route migration runs #280–#284 ended before runner assignment and before any workflow step executed: https://github.com/alireza11dast-svg/crispy-octo-journey/actions
+
+
+## 7. Automated isolated preview pipeline
+
+- [x] Dedicated workflow `.github/workflows/horus-preview-build.yml` runs only on pushes to `horus-bio-cloudflare-preview`.
+- [x] Build output is generated under `dist/` without publishing to a hosting provider.
+- [x] The bundle checks founder identity, preview noindex policy, redirect/header files, and all 12 responsive WebP outputs.
+- [x] The workflow is configured to run the local five-viewport Playwright audit, axe accessibility checks, and mobile/desktop Lighthouse after build.
+- [x] Build bundles and browser/Lighthouse evidence are retained as GitHub Actions artifacts for seven days.
+- [ ] The browser/axe/Lighthouse stage must pass on the current preview commit before route-specific QA can be considered complete.
+- [ ] A local build audit does not replace a deployed-hostname check for response headers, redirects, external media, caching, or HTTPS.
+- [ ] Manual screen-reader acceptance remains required before production promotion.
+
+The workflow is deliberately build-and-test only. It does not deploy, change DNS, modify `main`, or merge PR #3.
