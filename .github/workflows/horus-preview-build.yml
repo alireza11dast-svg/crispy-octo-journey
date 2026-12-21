@@ -1,0 +1,91 @@
+name: HORUS isolated preview build
+
+on:
+  push:
+    branches:
+      - horus-bio-cloudflare-preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horus-bio-preview-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and validate /bio/ without publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up the pinned Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+
+      - name: Build the isolated static preview
+        run: node build-preview.mjs
+
+      - name: Verify generated release bundle
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s dist/bio/index.html
+          test -s dist/_headers
+          test -s dist/_redirects
+          test -s dist/robots.txt
+          test -s dist/sitemap.xml
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("dist")
+          page = (root / "bio/index.html").read_text(encoding="utf-8")
+          header_rules = (root / "_headers").read_text(encoding="utf-8")
+          redirect_rules = (root / "_redirects").read_text(encoding="utf-8")
+          webp = sorted((root / "bio/assets/optimized").glob("*.webp"))
+
+          checks = {
+              "correct founder name": "علیرضا دستمال‌بافی" in page,
+              "incorrect name absent": "حسام" not in page,
+              "preview remains noindex": 'name="robots" content="noindex,nofollow,noarchive"' in page,
+              "no stale GitHub Pages hostname": "github.io" not in page,
+              "response-level noindex header": "X-Robots-Tag: noindex, nofollow, noarchive" in header_rules,
+              "slash normalization redirect": "/bio /bio/ 301" in redirect_rules,
+              "12 generated WebP portraits": len(webp) == 12,
+              "social preview image generated": (root / "bio/assets/optimized/horus-founder-card.png").is_file(),
+          }
+          for label, passed in checks.items():
+              print(f'{"PASS" if passed else "FAIL"}: {label}')
+          if not all(checks.values()):
+              raise SystemExit(1)
+
+          expected = [
+              "founder-blue-480.webp", "founder-blue-800.webp", "founder-blue-1086.webp",
+              "founder-green-480.webp", "founder-green-800.webp", "founder-green-1086.webp",
+              "founder-black-480.webp", "founder-black-800.webp", "founder-black-1086.webp",
+              "founder-mirror-480.webp", "founder-mirror-800.webp", "founder-mirror-1086.webp",
+          ]
+          absent = [name for name in expected if not (root / "bio/assets/optimized" / name).is_file()]
+          if absent:
+              raise SystemExit("Missing responsive portrait outputs: " + ", ".join(absent))
+          print("PASS: all named responsive portrait variants exist")
+          PY
+
+      - name: Upload the built preview bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horus-bio-preview-static-bundle
+          path: dist/
+          if-no-files-found: ignore
+          retention-days: 7
