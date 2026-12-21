@@ -171,7 +171,7 @@ assert.ok(optimizer.includes('def build_social_card'), 'build pipeline generates
 assert.ok(html.includes('visual-refinement.css'), 'visual refinement stylesheet is loaded');
 assert.equal((html.match(/class="info-disclosure"/g)||[]).length,6,'six service descriptions are disclosed on demand');
 assert.equal((html.match(/class="media-details"/g)||[]).length,14,'fourteen media descriptions are disclosed on demand');
-assert.equal((html.match(/class="project-detail"/g)||[]).length,10,'ten project descriptions are disclosed on demand');
+assert.equal((html.match(/class="project-detail"/g)||[]).length,11,'eleven project descriptions are disclosed on demand');
 assert.ok(visualRefinementCss.includes('--horus-ink:#0B1718'),'new evergreen palette is active');
 assert.ok(visualRefinementCss.includes('font-size:clamp(16px'),'larger body typography is active');
 
