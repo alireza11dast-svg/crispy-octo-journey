@@ -16,7 +16,7 @@ jobs:
   build:
     name: Build and validate /bio/ without publishing
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout preview branch
         uses: actions/checkout@v4
@@ -79,11 +79,51 @@ jobs:
           print("PASS: all named responsive portrait variants exist")
           PY
 
+      - name: Install browser and accessibility audit tools
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0 lighthouse@13.9.0
+          npx playwright install --with-deps chromium
+
+      - name: Run five-viewport browser, axe and Lighthouse audits
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --directory dist > /tmp/horus-preview-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/bio/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/bio/ >/dev/null
+
+          export HORUS_BASE_URL="http://127.0.0.1:4173/bio/"
+          export CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' | head -n 1)"
+          test -x "$CHROME_PATH"
+
+          cd bio
+          node tests/browser-audit.mjs
+          mkdir -p artifacts
+          "$GITHUB_WORKSPACE/node_modules/.bin/lighthouse" "$HORUS_BASE_URL" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-mobile.json
+          "$GITHUB_WORKSPACE/node_modules/.bin/lighthouse" "$HORUS_BASE_URL" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-desktop.json
+          node tests/lighthouse-summary.mjs
+
       - name: Upload the built preview bundle
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: horus-bio-preview-static-bundle
           path: dist/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload browser and Lighthouse evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horus-bio-route-browser-qa
+          path: bio/artifacts/
           if-no-files-found: ignore
           retention-days: 7
