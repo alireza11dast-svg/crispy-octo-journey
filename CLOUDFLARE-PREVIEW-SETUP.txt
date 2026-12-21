@@ -15,7 +15,7 @@ Dashboard path: Workers & Pages -> Create application -> Pages -> Import an exis
 
 The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. robots.txt allows crawling so crawlers can read that response header. The sitemap is intentionally empty until the actual Pages hostname or approved custom domain is confirmed.
 
-The biography page still contains GitHub Pages canonical/social metadata pending the real preview hostname. Update canonical, Open Graph, Twitter, JSON-LD, social image, sitemap and robots together before public/SEO promotion.
+The preview biography intentionally omits canonical, og:url, absolute social-image URLs, and hostname-bound JSON-LD identifiers until Cloudflare supplies its real hostname. Its remaining Person/Organization JSON-LD contains no guessed page or asset URLs. After deployment, add canonical, Open Graph, Twitter image, page/asset URLs, and sitemap together using that exact hostname; keep noindex until production approval.
 
 Do not add a custom domain, change hrus.ir DNS, merge the draft PR, or point the live homepage at this project as part of this preview deployment.
 
