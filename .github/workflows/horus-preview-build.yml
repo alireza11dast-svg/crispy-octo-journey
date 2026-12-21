@@ -26,11 +26,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Set up the pinned Python runtime
+      - name: Set up the supported Python 3.12 runtime
         uses: actions/setup-python@v5
         with:
           python-version-file: .python-version
-          cache: pip
 
       - name: Build the isolated static preview
         run: node build-preview.mjs
@@ -46,7 +45,6 @@ jobs:
           test -s dist/sitemap.xml
           python - <<'PY'
           from pathlib import Path
-          import re
 
           root = Path("dist")
           page = (root / "bio/index.html").read_text(encoding="utf-8")
