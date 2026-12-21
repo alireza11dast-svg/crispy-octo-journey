@@ -58,6 +58,8 @@ jobs:
               "preview remains noindex": 'name="robots" content="noindex,nofollow,noarchive"' in page,
               "no stale GitHub Pages hostname": "github.io" not in page,
               "response-level noindex header": "X-Robots-Tag: noindex, nofollow, noarchive" in header_rules,
+              "unversioned assets are not immutable": "immutable" not in header_rules,
+              "asset cache lifetime is bounded": "max-age=86400" in header_rules and "max-age=3600" in header_rules,
               "slash normalization redirect": "/bio /bio/ 301" in redirect_rules,
               "12 generated WebP portraits": len(webp) == 12,
               "social preview image generated": (root / "bio/assets/optimized/horus-founder-card.png").is_file(),
