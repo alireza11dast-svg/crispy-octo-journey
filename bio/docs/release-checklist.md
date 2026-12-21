@@ -95,3 +95,17 @@ Historical baseline evidence (root-level biography preview only):
 - [ ] Manual screen-reader acceptance remains required before production promotion.
 
 The workflow is deliberately build-and-test only. It does not deploy, change DNS, modify `main`, or merge PR #3.
+
+
+## 8. Route-specific local browser QA — 2026-12-21
+
+- [x] Playwright browser audit passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
+- [x] No JavaScript page errors or horizontal document overflow were recorded at those viewports.
+- [x] axe reported zero violations at all five viewports.
+- [x] Founder gallery navigation, touch swipe, story-to-portrait synchronization, portfolio rail controls, Shift+wheel, and all 14 portfolio card reveals passed.
+- [x] Four transparent responsive WebP founder portraits passed the alpha/transparency audit.
+- [x] First local Lighthouse baseline: mobile Performance 95 / Accessibility 100 / Best Practices 100; desktop 100 / 100 / 100.
+- [x] Lighthouse SEO was 66 on both profiles because the preview's intentional `noindex` directive makes it non-crawlable. This is a preview safety policy, not a production SEO pass.
+- [x] The preview now uses bounded cache lifetimes for unversioned assets; the previous one-year `immutable` rule was removed.
+- [ ] Re-run the current commit after the cache policy correction and retain its latest Lighthouse evidence.
+- [ ] Repeat the route audit against the actual deployed preview hostname; local-server evidence does not verify provider response behavior.
