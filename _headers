@@ -4,5 +4,11 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
 
-/bio/assets/optimized/*
-  Cache-Control: public, max-age=31536000, immutable
+/bio/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+
+/bio/*.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/bio/*.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
