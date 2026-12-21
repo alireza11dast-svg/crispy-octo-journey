@@ -6,6 +6,13 @@ assert.match(html, /BODY ANATOMY ATLAS/, 'the portfolio names the Body Anatomy A
 assert.match(html, /DENTAL ATLAS/, 'the portfolio includes the Dental Atlas');
 assert.match(html, /ساختارهای لایه‌ای و اجزای قابل کاوش/, 'the anatomy atlas description reflects the interactive 3D structure');
 assert.doesNotMatch(html, /هنگام یادگیری با منابع انگلیسی/, 'the biography does not publish an unverified personal origin anecdote');
+assert.match(html, /من علیرضا دستمال‌بافی، بنیان‌گذار HORUS هستم/, 'the founder biography introduces the person in first person');
+assert.match(html, /کارشناسی تربیت بدنی/, 'the verified university degree is visible in the biography');
+assert.match(html, /دانشگاه آزاد اسلامی/, 'the university name is visible in the biography');
+assert.match(html, /بیلیارد و تنیس روی میز/, 'the founder sports interests are represented accurately');
+assert.match(html, /تکنیک‌ها و ضربه‌های نمایشی/, 'the founder sports interests are described without claiming professional titles');
+assert.match(html, /class="founder-facts"/, 'verified profile facts have a dedicated responsive presentation');
+assert.match(html, /"alumniOf":\{"@type":"CollegeOrUniversity","name":"دانشگاه آزاد اسلامی"\}/, 'education is represented in Person structured data');
 const css = readFileSync('style.css', 'utf8');
 const layout = readFileSync('layout-polish.css', 'utf8');
 const script = readFileSync('script.js', 'utf8');
