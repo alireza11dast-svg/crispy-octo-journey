@@ -1,6 +1,6 @@
 # HORUS Founder Page — Release Checklist
 
-> The interaction and design checkmarks below record the previously verified root-level preview baseline (run #275). They do not certify the relocated `/bio/` route. This Cloudflare Pages branch is not in the GitHub Pages workflow's push filters; deployment requires the separately authorized Cloudflare Pages project, followed by route-specific browser and accessibility QA.
+> The interaction and design checkmarks below record the previously verified root-level preview baseline (run #275). They do not certify the relocated `/bio/` route. This branch is deployed through the existing `horus-bio-preview` Workers Builds service using Workers Static Assets; route-specific deployment, browser, accessibility, and Lighthouse QA are still required.
 
 
 ## 1. Identity, content and assets
