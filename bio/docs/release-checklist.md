@@ -109,3 +109,17 @@ The workflow is deliberately build-and-test only. It does not deploy, change DNS
 - [x] The preview now uses bounded cache lifetimes for unversioned assets; the previous one-year `immutable` rule was removed.
 - [ ] Re-run the current commit after the cache policy correction and retain its latest Lighthouse evidence.
 - [ ] Repeat the route audit against the actual deployed preview hostname; local-server evidence does not verify provider response behavior.
+
+
+## 9. Cloudflare Worker preview configuration
+
+- [x] Existing Worker name remains `horus-bio-preview`.
+- [x] Static asset directory remains `./dist`; no custom domain or route is declared.
+- [x] Wrangler explicitly sets `preview_urls: true` and an empty `previews` settings block.
+- [x] CI checks the Worker name and Preview URL configuration.
+- [ ] In the Cloudflare dashboard, confirm the existing Workers Builds connection points at this repository and the `horus-bio-cloudflare-preview` branch.
+- [ ] Enable **Builds for Preview branches** in Workers Builds if branch-specific Preview URLs are required.
+- [ ] Confirm the Workers Builds Preview command is `npx wrangler preview` for non-production branches, or retain the documented isolated-worker deploy setup only if this dedicated Worker is deliberately the preview endpoint.
+- [ ] Verify the returned `workers.dev` hostname and HTTP response behavior after the provider build succeeds.
+
+Enabling `preview_urls` in Wrangler does not, by itself, connect the repository or start a Cloudflare build. Dashboard-side Workers Builds settings remain an external prerequisite.
