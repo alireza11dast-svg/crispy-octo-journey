@@ -9,4 +9,4 @@ The three new PNGs and the mirror portrait contain genuine alpha transparency. T
 
 `portrait-billiards.png` is retained as an archived source, but is not displayed because its checkerboard background is baked into the RGB image and the PNG has no alpha channel. It needs a proper cutout before it can join the pop-out gallery.
 
-The former multi-frame compositions and scene boards have been removed from the preview deployment. The standalone visual-lab page has also been retired: the liquid-metal WebGL scene now belongs to the original site-wide background.
+The former multi-frame compositions and scene boards have been removed from the preview deployment. The standalone visual-lab page has been retired. The current preview uses a lightweight Canvas 2D texture; the earlier WebGL liquid-metal concept is not currently active.
