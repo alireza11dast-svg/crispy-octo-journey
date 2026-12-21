@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -21,8 +21,8 @@ if (missing.length) {
   throw new Error(`Preview build stopped; missing required files: ${missing.join(", ")}`);
 }
 
-// The biography references generated responsive WebP files. Build them before
-// copying the route so a clean Cloudflare checkout never deploys broken images.
+// Generate responsive portrait assets before copying the route. A clean checkout
+// does not contain these build outputs, so skipping this step would break images.
 const pythonEnv = mkdtempSync(resolve(tmpdir(), "horus-bio-python-"));
 try {
   execFileSync("python3", ["-m", "venv", pythonEnv], { stdio: "inherit" });
@@ -42,7 +42,7 @@ try {
 
 const optimizedDir = resolve(bio, "assets", "optimized");
 const webpFiles = existsSync(optimizedDir)
-  ? (await import("node:fs")).readdirSync(optimizedDir).filter((file) => file.endsWith(".webp"))
+  ? readdirSync(optimizedDir).filter((file) => file.endsWith(".webp"))
   : [];
 if (webpFiles.length !== 12 || !existsSync(resolve(optimizedDir, "horus-founder-card.png"))) {
   throw new Error(
