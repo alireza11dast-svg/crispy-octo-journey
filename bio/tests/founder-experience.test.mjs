@@ -119,7 +119,7 @@ assert.ok(externalBlankLinks.every(attrs => /\brel="[^"]*noopener/.test(attrs)),
 assert.match(html, /<html lang="fa" dir="rtl">/, 'document declares Persian language and RTL direction');
 assert.match(html, /name="viewport"/, 'document declares a responsive viewport');
 assert.match(html, /<meta name="robots" content="(?:index,follow|noindex,nofollow,noarchive)"/, 'page declares an explicit indexing policy for preview or production');
-assert.match(html, /rel="canonical"/, 'canonical URL is declared');
+assert.doesNotMatch(html, /rel="canonical"/, 'preview omits canonical until its deployed hostname is confirmed');
 assert.ok(html.includes('application/ld+json'), 'Person and Organization structured data is embedded');
 
 const browserAudit = readFileSync('tests/browser-audit.mjs', 'utf8');
@@ -152,7 +152,7 @@ assert.ok(script.includes("chapters.forEach((chapter, index) => chapter.classLis
 assert.ok(script.includes("travel = (activeChapterIndex + chapterProgress) / Math.max(1, chapters.length)"), 'portrait motion follows story chapter progress on short/touch viewports');
 
 assert.match(html, /<meta name="robots" content="(?:index,follow|noindex,nofollow,noarchive)"/, 'page declares an explicit indexing policy');
-assert.match(html, /<link rel="canonical" href="https:\/\/[^"]+\/bio\//, 'canonical URL is an absolute HTTPS biography route');
+assert.doesNotMatch(html, /github\.io/, 'preview contains no stale GitHub Pages hostname');
 assert.match(html, /application\/ld\+json/, 'Person and Organization structured data exists');
 assert.match(html, /https:\/\/t\.me\/hrus_ad/, 'owner-supplied Telegram channel is used in identity data');
 assert.match(html, /<picture class="founder-picture">/g, 'founder portraits use responsive picture elements');
@@ -160,8 +160,8 @@ assert.equal((html.match(/<picture class="founder-picture">/g) || []).length, 4,
 assert.equal((html.match(/assets\/optimized\/founder-[a-z]+-480\.webp/g) || []).length, 6, 'four gallery sources, hero responsive srcset, and persistent mini source are wired');
 assert.match(layout, /\.founder-picture\s*\{/, 'responsive picture layout is styled in the release override sheet');
 
-assert.match(html, /og:image" content="https:\/\/[^"]+\/bio\/assets\/optimized\/horus-founder-card\.png"/, 'Open Graph image points to the generated social card on the active host');
-assert.match(html, /twitter:card" content="summary_large_image"/, 'social cards use a large image preview');
+assert.doesNotMatch(html, /og:image|twitter:image/, 'preview omits absolute social-image URLs until the deployed hostname is confirmed');
+assert.match(html, /twitter:card" content="summary"/, 'preview uses a text-only social card until its host-specific image URL is configured');
 assert.ok(optimizer.includes('def build_social_card'), 'build pipeline generates a branded social card from the preserved portrait');
 
 assert.ok(html.includes('visual-refinement.css'), 'visual refinement stylesheet is loaded');
