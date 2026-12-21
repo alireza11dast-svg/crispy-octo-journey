@@ -104,10 +104,10 @@ The workflow is deliberately build-and-test only. It does not deploy, change DNS
 - [x] axe reported zero violations at all five viewports.
 - [x] Founder gallery navigation, touch swipe, story-to-portrait synchronization, portfolio rail controls, Shift+wheel, and all 14 portfolio card reveals passed.
 - [x] Four transparent responsive WebP founder portraits passed the alpha/transparency audit.
-- [x] First local Lighthouse baseline: mobile Performance 95 / Accessibility 100 / Best Practices 100; desktop 100 / 100 / 100.
+- [x] Latest local Workers Static Assets Lighthouse (Wrangler 4.176.1): mobile Performance 98 / Accessibility 100 / Best Practices 100 / SEO 66; desktop Performance 100 / Accessibility 100 / Best Practices 100 / SEO 66.
 - [x] Lighthouse SEO was 66 on both profiles because the preview's intentional `noindex` directive makes it non-crawlable. This is a preview safety policy, not a production SEO pass.
 - [x] The preview now uses bounded cache lifetimes for unversioned assets; the previous one-year `immutable` rule was removed.
-- [ ] Re-run the current commit after the cache policy correction and retain its latest Lighthouse evidence.
+- [x] Re-ran the current commit after the cache policy correction; Lighthouse JSON and browser evidence are retained in GitHub Actions artifacts.
 - [ ] Repeat the route audit against the actual deployed preview hostname; local-server evidence does not verify provider response behavior.
 
 
@@ -132,5 +132,17 @@ Enabling `preview_urls` in Wrangler does not, by itself, connect the repository 
 - [x] The updated five-viewport run passed, including the 320px header bounds assertion.
 - [x] Wrangler 4.176.1 starts the local Workers Static Assets runtime with the current compatibility date.
 - [x] Wrangler parsed the deployed output's one redirect rule and four header rules; the local `/bio/` response included `X-Robots-Tag: noindex, nofollow, noarchive`.
-- [ ] Complete the CRLF-tolerant local assertions for the image Cache-Control header and `/bio` → `/bio/` 301 redirect.
-- [ ] Run the browser and Lighthouse suite against that same local Wrangler server after the header assertions pass.
+- [x] CRLF-tolerant local assertions passed for the image Cache-Control header and `/bio` → `/bio/` 301 redirect.
+- [x] Browser and Lighthouse suites passed against the same local Wrangler 4.176.1 server after the header assertions passed.
+
+
+## 11. Final local verification — 2026-12-21
+
+- [x] GitHub Actions run [#50838253621](https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50838253621) completed successfully on the current preview source.
+- [x] Wrangler 4.176.1 verified `/bio/`, the `X-Robots-Tag` response header, the 24-hour image cache policy, and the `/bio` → `/bio/` 301 redirect.
+- [x] Browser audit passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
+- [x] Primary header controls stayed inside every tested viewport; at 320px the menu button is fully visible at x=12–56px.
+- [x] axe reported zero violations at all five viewports; no JavaScript page errors or horizontal document overflow were recorded.
+- [x] Mobile Lighthouse: Performance 98, Accessibility 100, Best Practices 100, SEO 66. Desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 66.
+- [x] The SEO score reflects the deliberate preview noindex rule. Canonical/social metadata and production indexing remain deferred until the real hostname and production approval are known.
+- [x] Build bundle and QA evidence artifacts were retained for seven days.
