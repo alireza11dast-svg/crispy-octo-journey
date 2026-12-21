@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
+assert.match(html, /BODY ANATOMY ATLAS/, 'the portfolio names the Body Anatomy Atlas accurately');
+assert.match(html, /DENTAL ATLAS/, 'the portfolio includes the Dental Atlas');
+assert.match(html, /ساختارهای لایه‌ای و اجزای قابل کاوش/, 'the anatomy atlas description reflects the interactive 3D structure');
+assert.doesNotMatch(html, /هنگام یادگیری با منابع انگلیسی/, 'the biography does not publish an unverified personal origin anecdote');
 const css = readFileSync('style.css', 'utf8');
 const layout = readFileSync('layout-polish.css', 'utf8');
 const script = readFileSync('script.js', 'utf8');
