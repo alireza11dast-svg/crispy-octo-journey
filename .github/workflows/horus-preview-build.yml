@@ -88,7 +88,7 @@ jobs:
 
       - name: Install browser, Wrangler and accessibility audit tools
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0 lighthouse@13.9.0 wrangler@4.170.0
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0 lighthouse@13.9.0 wrangler@4.176.1
           npx playwright install --with-deps chromium
 
       - name: Run Workers Static Assets locally, verify headers, and audit the page
