@@ -21,7 +21,7 @@ The retired multi-frame composition images and scene-board images have been remo
 
 ## Interaction and performance
 
-- The site-wide liquid-metal surface uses OGL 1.0.11 (Unlicense) and a procedurally displaced indexed mesh.
+- The current preview background is a lightweight Canvas 2D grain texture with layered CSS lighting. Earlier OGL/WebGL liquid-metal experiments are not part of the current deployed preview.
 - The portrait halo is a 3D-styled CSS ring with layered specular highlights, depth shadows, pointer tilt and scroll-linked motion.
 - Portrait navigation works by direct buttons, previous/next, touch swipe and keyboard.
 - Sound is synthesized locally with the Web Audio API and remains opt-in.
