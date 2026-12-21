@@ -51,12 +51,14 @@
 
 ## 5. SEO and social metadata
 
-- [x] Biography canonical, Open Graph, Twitter, and Person/Organization schema entries exist and point to the `/bio/` route.
-- [ ] Current Cloudflare preview metadata still carries the former GitHub Pages hostname; replace it only after the actual Pages hostname is confirmed.
+- [ ] Add the biography canonical, `og:url`, Twitter/Open Graph image URLs, and hostname-bound schema identifiers only after the actual Pages hostname is confirmed.
+- [x] Preview HTML contains no stale GitHub Pages hostname and deliberately omits host-dependent canonical/social-image metadata.
+- [x] Person/Organization JSON-LD remains valid and contains no guessed page or asset URLs.
 - [ ] Populate the root sitemap with the homepage and `/bio/` only after the approved hostname is known; the Cloudflare preview sitemap is intentionally empty.
 - [ ] Verify route metadata and social image URLs against the deployed route after successful deployment.
 
 - [x] Cloudflare preview branch is protected with `noindex,nofollow,noarchive` via both HTML metadata and `_headers`.
+- [x] Preview omits canonical and absolute social-image URLs until the real hostname is known.
 - [x] `robots.txt` permits crawling so crawlers can read the `X-Robots-Tag` response header.
 - [x] Preview sitemap is intentionally empty until the deployed hostname is known.
 - [ ] After the Pages hostname is confirmed, update canonical, Open Graph, Twitter, schema IDs/URLs, social image URLs, and sitemap together; retain noindex until production approval.
