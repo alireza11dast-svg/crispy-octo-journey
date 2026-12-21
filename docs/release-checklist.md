@@ -42,9 +42,9 @@
 - [x] CSS fallback is provided if Canvas 2D context creation fails.
 - [x] Hero portrait uses responsive `srcset`/`sizes`.
 - [x] Responsive transparent WebP assets are generated at build time.
-- [x] Latest Lighthouse mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100.
+- [x] Latest Lighthouse mobile: Performance 96, Accessibility 100, Best Practices 100, SEO 100.
 - [x] Latest Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- [x] Latest lab metrics: mobile LCP 1,899 ms / CLS 0.00006 / TBT 119 ms / FCP 1,530 ms; desktop LCP 441 ms / CLS 0.0082 / TBT 0 ms / FCP 441 ms.
+- [x] Latest lab metrics: mobile LCP 2,625 ms / CLS 0.0062 / TBT 24 ms / FCP 1,688 ms; desktop LCP 514 ms / CLS 0.0196 / TBT 0 ms / FCP 514 ms.
 - [ ] Non-blocking Lighthouse diagnostics: forced reflow and network dependency-tree insights on mobile and desktop; mobile max-potential-FID estimate is 210 ms.
 
 ## 5. SEO and social metadata
@@ -56,9 +56,9 @@
 
 ## 6. Release and production boundary
 
-- [x] Latest full QA run #275 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226
+- [x] Latest full QA run #297 completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604
 - [x] Latest documentation-refresh deployment completed successfully: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50641674639
-- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50640288226/artifacts/17371917091
+- [x] Browser screenshots, responsive audit, and Lighthouse reports uploaded as workflow artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604/artifacts/17462952796
 - [x] Public GitHub Pages preview is deployed.
 - [x] `main` remains unchanged; preview branch remains isolated.
 - [x] `hrus.ir` production content and DNS have not been changed.
