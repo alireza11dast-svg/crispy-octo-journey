@@ -115,7 +115,7 @@ jobs:
 
           page_headers="$(curl --silent --show-error --head http://127.0.0.1:4173/bio/)"
           echo "$page_headers"
-          echo "$page_headers" | grep -qi '^x-robots-tag: noindex, nofollow, noarchive$'
+          echo "$page_headers" | grep -qi 'x-robots-tag: noindex, nofollow, noarchive'
 
           image_headers="$(curl --silent --show-error --head http://127.0.0.1:4173/bio/assets/optimized/founder-blue-800.webp)"
           echo "$image_headers" | grep -qi 'cache-control: public, max-age=86400, stale-while-revalidate=86400'
