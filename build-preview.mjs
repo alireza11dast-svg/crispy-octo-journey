@@ -21,6 +21,15 @@ if (missing.length) {
   throw new Error(`Preview build stopped; missing required files: ${missing.join(", ")}`);
 }
 
+// Run the route's dependency-free regression and JavaScript syntax checks first.
+execFileSync("node", ["tests/founder-experience.test.mjs"], {
+  cwd: bio,
+  stdio: "inherit",
+});
+for (const file of ["script.js", "scroll-experience.js", "portrait-presence.js", "scene.js"]) {
+  execFileSync("node", ["--check", file], { cwd: bio, stdio: "inherit" });
+}
+
 // Generate responsive portrait assets before copying the route. A clean checkout
 // does not contain these build outputs, so skipping this step would break images.
 const pythonEnv = mkdtempSync(resolve(tmpdir(), "horus-bio-python-"));
