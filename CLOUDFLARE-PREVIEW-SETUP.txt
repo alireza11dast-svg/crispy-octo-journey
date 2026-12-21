@@ -2,6 +2,7 @@ HORUS BIO | CLOUDFLARE PAGES PREVIEW
 
 Dedicated preview branch: horus-bio-cloudflare-preview
 Repository: alireza11dast-svg/crispy-octo-journey
+Cloudflare Pages project name: horus-bio-preview
 Production branch for this separate Pages preview project: horus-bio-cloudflare-preview
 Root directory: /
 Framework preset: None
@@ -10,8 +11,14 @@ Build output directory: .
 
 This branch is separate from main and from the draft PR branch. It preserves the root HORUS homepage and serves the founder biography at /bio/.
 
+Dashboard path: Workers & Pages -> Create application -> Pages -> Import an existing Git repository. Select only this repository. If Cloudflare asks to install/authorize its GitHub App, grant repository access only to alireza11dast-svg/crispy-octo-journey; do not grant unrelated repositories or change account-wide settings. Select horus-bio-cloudflare-preview as the production branch for this separate preview project. Cloudflare Git integration can deploy custom branches without changing a different project's production deployment.
+
 The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. robots.txt allows crawling so crawlers can read that response header. The sitemap is intentionally empty until the actual Pages hostname or approved custom domain is confirmed.
 
 The biography page still contains GitHub Pages canonical/social metadata pending the real preview hostname. Update canonical, Open Graph, Twitter, JSON-LD, social image, sitemap and robots together before public/SEO promotion.
 
-Do not change hrus.ir DNS or merge the draft PR as part of this preview deployment.
+Do not add a custom domain, change hrus.ir DNS, merge the draft PR, or point the live homepage at this project as part of this preview deployment.
+
+Official Cloudflare references:
+https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/
+https://developers.cloudflare.com/pages/configuration/preview-deployments/
