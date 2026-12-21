@@ -10,6 +10,7 @@
 - [x] 14 public Telegram media posts are click-to-load and retain source links.
 - [x] Public channel identity and administrator/contact account are kept separate.
 - [x] Project statuses remain visible; unfinished work is not represented as completed.
+- [x] Body Anatomy Atlas and Dental Atlas are both listed with interactive 3D descriptions.
 - [x] All 14 media cards reference existing project-specific SVG identity artwork in the repository.
 - [ ] Any additional owner-supplied original PNG logo files should be added only if they exist and are approved; they are not required for the currently mapped SVG artwork.
 
