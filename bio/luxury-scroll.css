@@ -73,3 +73,39 @@
  .portfolio-rail-button,.portfolio-rail-meter span,.story-chapter{transition:none!important}
  .story-chapter.reveal:not(.visible),.story-chapter:nth-child(even).reveal:not(.visible){opacity:1;transform:none}
 }
+
+
+/* Keep every primary header control inside very narrow mobile viewports. */
+@media (max-width: 360px) {
+  .topbar {
+    padding-inline: 12px !important;
+    gap: 8px;
+  }
+  .topbar .brand {
+    min-width: 0 !important;
+    flex: 0 1 auto;
+  }
+  .topbar .brand-logo {
+    width: 112px !important;
+    max-width: 112px;
+  }
+  .topbar .sound-toggle {
+    width: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    flex: 0 0 38px !important;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .topbar .sound-toggle-label {
+    display: none !important;
+  }
+  .topbar .menu {
+    width: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex: 0 0 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
