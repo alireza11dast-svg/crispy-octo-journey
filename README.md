@@ -23,12 +23,13 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 - 14 public Telegram media posts are click-to-load and link to their source posts.
 - Portfolio project statuses are retained. Missing project-specific PNG logos are not fabricated or replaced with unrelated brand marks.
 - The project index explicitly includes Body Anatomy Atlas and Dental Atlas, with concise descriptions of their interactive 3D structures.
-- Founder-story copy stays factual and avoids publishing an unverified personal origin anecdote.
+- Founder biography includes the verified B.A. in Physical Education from Islamic Azad University and sports interests in billiards/table tennis trick shots; no age, awards, or unverified chronology is invented.
+- Education is represented in the visible profile and Person structured data.
 
 ## Repository structure
 
-- `index.html` — page structure, metadata, biography, portfolio, and contact links.
-- `style.css`, `layout-polish.css`, `portrait-presence.css`, `visual-refinement.css`, `luxury-scroll.css` — visual system, responsive layout, and scroll presentation.
+- `index.html` — page structure, metadata, verified founder biography and education, portfolio, and contact links.
+- `style.css`, `layout-polish.css`, `portrait-presence.css`, `visual-refinement.css`, `luxury-scroll.css` — visual system, responsive layout, profile facts, and scroll presentation.
 - `script.js`, `portrait-presence.js`, `scroll-experience.js`, `scene.js` — interactions, portrait presence, horizontal portfolio rail, and static Canvas 2D backdrop.
 - `assets/founder/` and `assets/incoming/` — original portrait assets.
 - `assets/optimized/` — build-generated responsive WebP portraits and social preview image.
@@ -42,9 +43,9 @@ This is an independently deployed public preview on `horus-biography-preview`. I
 
 The `horus-biography-preview` branch deploys to GitHub Pages through `.github/workflows/pages.yml`.
 
-Latest successful workflow: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604
+Latest successful workflow before the profile-facts update: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860997259
 
-Verified in run #297:
+Verified in run #299:
 - Static validation and responsive portrait generation passed.
 - GitHub Pages deployment completed successfully.
 - Playwright/Chromium passed at 1440×960, 1024×700, 768×1024, 390×844, and 320×740.
@@ -53,12 +54,12 @@ Verified in run #297:
 - Horizontal portfolio previous/next controls, RTL keyboard navigation, and Shift+wheel scrolling passed.
 - axe accessibility audit: zero violations at all five viewport sizes.
 - No page JavaScript errors.
-- Lighthouse mobile: Performance 96, Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse mobile: Performance 99, Accessibility 100, Best Practices 100, SEO 100.
 - Lighthouse desktop: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
-- Mobile lab metrics: LCP 2,625 ms, CLS 0.0062, TBT 24 ms, FCP 1,688 ms.
-- Desktop lab metrics: LCP 514 ms, CLS 0.0196, TBT 0 ms, FCP 514 ms.
+- Mobile lab metrics: LCP 1,931 ms, CLS 0.0070, TBT 7 ms, FCP 1,644 ms.
+- Desktop lab metrics: LCP 465 ms, CLS 0.0082, TBT 0 ms, FCP 465 ms.
 
-Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in run #297: forced reflow and network dependency-tree insights on mobile and desktop. Mobile Lighthouse Performance was 96 with LCP 2,625 ms. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860446604/artifacts/17462952796
+Lighthouse is a lab measurement, not field-user telemetry. Non-blocking diagnostics in run #299: network dependency-tree insight on mobile and desktop, plus forced reflow on desktop. Evidence artifact: https://github.com/alireza11dast-svg/crispy-octo-journey/actions/runs/50860997259/artifacts/17464506680
 
 ## Local development
 
