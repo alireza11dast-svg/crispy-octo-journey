@@ -52,6 +52,15 @@ jobs:
           redirect_rules = (root / "_redirects").read_text(encoding="utf-8")
           wrangler = Path("wrangler.jsonc").read_text(encoding="utf-8")
           webp = sorted((root / "bio/assets/optimized").glob("*.webp"))
+          incoming = root / "bio/assets/incoming"
+          kept_fallbacks = [
+              "Bearded Man Portrait Cutout.png",
+              "Blue Japan Football Jersey Portrait.png",
+              "Slicked-Back Bearded Man in Green Polo.png",
+          ]
+          raw_alternates = [
+              path.name for path in incoming.glob("*.png") if path.name not in kept_fallbacks
+          ]
 
           checks = {
               "correct founder name": "علیرضا دستمال‌بافی" in page,
@@ -67,6 +76,10 @@ jobs:
               "Worker Preview URLs explicitly enabled": '"preview_urls": true' in wrangler,
               "Worker preview settings declared": '"previews": {}' in wrangler,
               "12 generated WebP portraits": len(webp) == 12,
+              "legacy browser fallbacks retained": all((incoming / name).is_file() for name in kept_fallbacks),
+              "unused raw image alternates excluded": not raw_alternates,
+              "source docs/tests/scripts excluded": all(not (root / "bio" / name).exists() for name in ("docs", "tests", "scripts")),
+              "unused billiards source photo excluded": not (root / "bio/assets/founder/portrait-billiards.png").exists(),
               "social preview image generated": (root / "bio/assets/optimized/horus-founder-card.png").is_file(),
           }
           for label, passed in checks.items():
