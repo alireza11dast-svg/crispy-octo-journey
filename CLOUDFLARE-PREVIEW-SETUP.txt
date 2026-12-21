@@ -1,0 +1,17 @@
+HORUS BIO | CLOUDFLARE PAGES PREVIEW
+
+Dedicated preview branch: horus-bio-cloudflare-preview
+Repository: alireza11dast-svg/crispy-octo-journey
+Production branch for this separate Pages preview project: horus-bio-cloudflare-preview
+Root directory: /
+Framework preset: None
+Build command: leave blank
+Build output directory: .
+
+This branch is separate from main and from the draft PR branch. It preserves the root HORUS homepage and serves the founder biography at /bio/.
+
+The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. robots.txt allows crawling so crawlers can read that response header. The sitemap is intentionally empty until the actual Pages hostname or approved custom domain is confirmed.
+
+The biography page still contains GitHub Pages canonical/social metadata pending the real preview hostname. Update canonical, Open Graph, Twitter, JSON-LD, social image, sitemap and robots together before public/SEO promotion.
+
+Do not change hrus.ir DNS or merge the draft PR as part of this preview deployment.
