@@ -12,7 +12,7 @@ This is an existing Workers Builds service, not a Pages project. Keep the same s
 The build script performs these steps on every clean checkout:
 1. Runs the dependency-free biography integration/regression test from bio/.
 2. Runs Node.js syntax checks on the page interaction scripts.
-3. Uses the pinned Python runtime from .python-version (3.12.10).
+3. Uses the supported Python 3.12 runtime declared in .python-version.
 4. Creates a temporary isolated Python environment.
 5. Installs Pillow==11.3.0 in that temporary environment.
 6. Runs bio/scripts/optimize-portraits.py to generate 12 responsive transparent WebP files and the HORUS social-card PNG.
@@ -33,7 +33,7 @@ Dashboard settings for this existing service:
 
 The _headers file applies X-Robots-Tag: noindex, nofollow, noarchive to all paths while this is a preview. The /bio/ HTML also carries noindex metadata. The /bio -> /bio/ redirect is included in the static asset output.
 
-The service's workers.dev preview URL is separate from hrus.ir. Do not add a custom domain, change hrus.ir DNS, merge draft PR #3, or alter the live homepage as part of this preview deployment.
+The Worker explicitly enables version Preview URLs in wrangler.jsonc (preview_urls: true and previews: {}). If the dashboard also enables Builds for Preview branches, non-production branches can receive branch-specific Preview URLs. The dedicated horus-bio-preview Worker remains separate from hrus.ir. Do not add a custom domain, change hrus.ir DNS, merge draft PR #3, or alter the live homepage as part of this preview deployment.
 
 After the first successful deployment:
 - Record the exact workers.dev hostname.
