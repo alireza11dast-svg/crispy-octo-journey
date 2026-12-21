@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
 const root = process.cwd();
 const bio = resolve(root, "bio");
@@ -65,7 +65,44 @@ mkdirSync(output, { recursive: true });
 for (const file of ["index.html", "style.css", "_headers", "_redirects", "robots.txt", "sitemap.xml"]) {
   cpSync(resolve(root, file), resolve(output, file));
 }
-cpSync(bio, resolve(output, "bio"), { recursive: true });
+const runtimeIncomingAssets = new Set([
+  "assets/incoming/Bearded Man Portrait Cutout.png",
+  "assets/incoming/Blue Japan Football Jersey Portrait.png",
+  "assets/incoming/Slicked-Back Bearded Man in Green Polo.png",
+]);
+const runtimeFounderAssets = new Set([
+  "assets/founder/portrait-mirror.png",
+]);
+
+// Keep the public bundle limited to runtime files. Build inputs, raw alternates,
+// tests, documentation, and scripts stay in the repository, not in the website.
+cpSync(bio, resolve(output, "bio"), {
+  recursive: true,
+  filter(source) {
+    const relativePath = relative(bio, source).replace(/\\/g, "/");
+    if (!relativePath) return true;
+
+    if (["docs", "tests", "scripts"].some((directory) =>
+      relativePath === directory || relativePath.startsWith(`${directory}/`)
+    )) {
+      return false;
+    }
+
+    if (relativePath.endsWith(".md")) return false;
+
+    if (relativePath === "assets/incoming") return true;
+    if (relativePath.startsWith("assets/incoming/")) {
+      return runtimeIncomingAssets.has(relativePath);
+    }
+
+    if (relativePath === "assets/founder") return true;
+    if (relativePath.startsWith("assets/founder/")) {
+      return runtimeFounderAssets.has(relativePath);
+    }
+
+    return true;
+  },
+});
 
 if (!existsSync(resolve(output, "bio/index.html"))) {
   throw new Error("Preview build did not produce dist/bio/index.html");
