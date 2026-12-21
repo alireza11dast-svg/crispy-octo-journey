@@ -5,9 +5,9 @@ Repository: alireza11dast-svg/crispy-octo-journey
 Dedicated preview branch: horus-bio-cloudflare-preview
 Root directory: /
 Build command: node build-preview.mjs
-Deploy command: npx wrangler deploy
+Deploy command: npx wrangler@4.176.1 deploy
 
-This is an existing Workers Builds service, not a Pages project. Keep the same service name. The Wrangler configuration deploys the generated dist/ directory as Workers Static Assets.
+This is an existing Workers Builds service, not a Pages project. Keep the same service name. The Wrangler 4.176.1 configuration deploys the generated dist/ directory as Workers Static Assets.
 
 The build script performs these steps on every clean checkout:
 1. Runs the dependency-free biography integration/regression test from bio/.
@@ -26,7 +26,7 @@ Dashboard settings for this existing service:
 2. Connect the existing GitHub repository if it is not already connected.
 3. Set the production branch to horus-bio-cloudflare-preview.
 4. Set the build command to: node build-preview.mjs
-5. Keep the deploy command: npx wrangler deploy
+5. Keep the deploy command: npx wrangler@4.176.1 deploy
 6. Keep root directory: /
 7. Save. Do not change domains, routes, DNS, or account-wide settings.
 8. Trigger a build only after confirming the branch and commands above.
