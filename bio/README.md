@@ -2,7 +2,7 @@
 
 A Persian-first, responsive biography and selected-work page for HORUS.
 
-**Live preview:** https://alireza11dast-svg.github.io/crispy-octo-journey/bio/
+**Preview status:** Not yet deployed. The intended preview target is the existing Cloudflare Workers service `horus-bio-preview`, built from `horus-bio-cloudflare-preview`. Route-specific deployment and browser QA are still pending.
 
 The founder's correct display name is **علیرضا دستمال‌بافی**. The first name «حسام» is not used in this project.
 
@@ -75,13 +75,11 @@ node --check scene.js
 
 The browser audit runs in GitHub Actions with Playwright, Chromium, and axe-core Playwright. Lighthouse reports are generated in the same workflow.
 
-
 ### GitHub Actions runner blocker
 
-- The workflow is enabled, but run #285 failed in about one second with `runner_id: 0`, an empty runner name, and no steps. GitHub did not allocate a runner, so this is not a failure inside the site build or test scripts.
-- This repository is public and uses the standard `ubuntu-latest` hosted runner. GitHub documents standard hosted runner usage in public repositories as free. Check repository Settings → Actions → General to confirm hosted actions/runners are permitted, then check account-level restrictions and the failed job's annotation. If the annotation identifies a billing or spending-budget restriction, review Settings → Billing & licensing → Budgets and alerts and payment status.
-- Official guidance: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows and https://docs.github.com/en/actions/concepts/billing-and-usage.
-- Once the runner can start, rerun the workflow and require a successful deployment, Playwright/axe audit, and Lighthouse results before merging PR #3.
+- The route-specific GitHub Actions runs #280–#290 failed before any workflow step ran because GitHub did not allocate a hosted runner (runner ID 0, no job steps). This is an infrastructure/runner allocation failure, not a reported site-test failure.
+- The repository is public and the workflow uses a standard Ubuntu hosted runner. Do not interpret a run that never starts as a successful test.
+- Once the runner can start, require successful static validation, Playwright/axe audit, and Lighthouse results before merging PR #3.
 
 ## Production promotion boundary
 
@@ -98,11 +96,10 @@ If the production source remains unavailable, an independent hostname such as `b
 
 Official reference: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site
 
-
 ## Current route migration status
 
 - Target branch: `horus-bio-route`; draft PR: https://github.com/alireza11dast-svg/crispy-octo-journey/pull/3
 - Existing homepage content remains at the repository root; the navigation links to `bio/`.
-- GitHub Actions runs #280–#284 terminate before a runner is assigned (runner ID 0, no steps). No route-specific test result is being claimed.
+- GitHub Actions runs #280–#290 terminate before a runner is assigned (runner ID 0, no steps). No route-specific test result is being claimed.
 - Route-specific deployment, browser/accessibility QA, Lighthouse, and manual screen-reader acceptance remain pending.
 - Do not merge this PR or promote to `hrus.ir` until the route-specific checks pass.
