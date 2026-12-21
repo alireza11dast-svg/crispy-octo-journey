@@ -85,15 +85,17 @@ jobs:
           print("PASS: all named responsive portrait variants exist")
           PY
 
-      - name: Install browser and accessibility audit tools
+      - name: Install browser, Wrangler and accessibility audit tools
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.1 @axe-core/playwright@4.14.1 pngjs@7.0.0 lighthouse@13.9.0 wrangler@4.170.0
           npx playwright install --with-deps chromium
 
-      - name: Run five-viewport browser, axe and Lighthouse audits
+      - name: Run Workers Static Assets locally, verify headers, and audit the page
         run: |
           set -euo pipefail
-          WRANGLER_SEND_METRICS=false npx wrangler dev --ip 127.0.0.1 --port 4173 > /tmp/horus-wrangler.log 2>&1 &
+          export WRANGLER_SEND_METRICS=false
+
+          npx wrangler dev --ip 127.0.0.1 --port 4173 > /tmp/horus-wrangler.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
@@ -111,65 +113,11 @@ jobs:
           fi
 
           page_headers="$(curl --silent --show-error --head http://127.0.0.1:4173/bio/)"
-          printf '%s\\n' "$page_headers"
-          printf '%s\\n' "$page_headers" | grep -qi '^x-robots-tag: noindex, nofollow, noarchive          export CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' | head -n 1)"
-          test -x "$CHROME_PATH"
-
-          cd bio
-          node tests/browser-audit.mjs
-          mkdir -p artifacts
-          "$GITHUB_WORKSPACE/node_modules/.bin/lighthouse" "$HORUS_BASE_URL" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-mobile.json
-          "$GITHUB_WORKSPACE/node_modules/.bin/lighthouse" "$HORUS_BASE_URL" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-desktop.json
-          node tests/lighthouse-summary.mjs
-
-      - name: Upload the built preview bundle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: horus-bio-preview-static-bundle
-          path: dist/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload browser and Lighthouse evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: horus-bio-route-browser-qa
-          path: bio/artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
+          echo "$page_headers"
+          echo "$page_headers" | grep -qi '^x-robots-tag: noindex, nofollow, noarchive$'
 
           image_headers="$(curl --silent --show-error --head http://127.0.0.1:4173/bio/assets/optimized/founder-blue-800.webp)"
-          printf '%s\\n' "$image_headers" | grep -qi '^cache-control: public, max-age=86400, stale-while-revalidate=86400          export CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux64/chrome' | head -n 1)"
-          test -x "$CHROME_PATH"
-
-          cd bio
-          node tests/browser-audit.mjs
-          mkdir -p artifacts
-          "$GITHUB_WORKSPACE/node_modules/.bin/lighthouse" "$HORUS_BASE_URL" --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-mobile.json
-          "$GITHUB_WORKSPACE/node_modules/.bin/lighthouse" "$HORUS_BASE_URL" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/lighthouse-desktop.json
-          node tests/lighthouse-summary.mjs
-
-      - name: Upload the built preview bundle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: horus-bio-preview-static-bundle
-          path: dist/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload browser and Lighthouse evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: horus-bio-route-browser-qa
-          path: bio/artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
+          echo "$image_headers" | grep -qi 'cache-control: public, max-age=86400, stale-while-revalidate=86400'
 
           redirect_code="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4173/bio)"
           test "$redirect_code" = "301"
