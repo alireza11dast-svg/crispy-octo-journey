@@ -55,9 +55,10 @@
 - [x] Root sitemap includes both the homepage and `/bio/`.
 - [ ] Verify route metadata and social image URLs against the deployed route after successful deployment.
 
-- [x] Preview canonical, Open Graph, Twitter, Person/Organization structured-data URLs, and sitemap identify the GitHub Pages preview.
-- [x] `robots.txt` permits crawling and references the preview sitemap.
-- [ ] Before production promotion, update canonical, Open Graph, Twitter, schema IDs/URLs, social image URLs, and sitemap together to the approved production hostname.
+- [x] Cloudflare preview branch is protected with `noindex,nofollow,noarchive` via both HTML metadata and `_headers`.
+- [x] `robots.txt` permits crawling so crawlers can read the `X-Robots-Tag` response header.
+- [x] Preview sitemap is intentionally empty until the deployed hostname is known.
+- [ ] After the Pages hostname is confirmed, update canonical, Open Graph, Twitter, schema IDs/URLs, social image URLs, and sitemap together; retain noindex until production approval.
 - [ ] Confirm the preview and production versions do not compete as duplicate canonical pages.
 
 ## 6. Route migration, release and production boundary
@@ -67,10 +68,10 @@
 - [x] Draft PR #3 opened: https://github.com/alireza11dast-svg/crispy-octo-journey/pull/3
 - [x] Superseded root-replacement PR #1 closed to prevent accidental homepage replacement.
 - [x] Root `robots.txt` and `sitemap.xml` include the homepage and biography route.
-- [ ] Route-specific GitHub Pages deployment and browser/accessibility/Lighthouse QA.
+- [ ] Cloudflare Pages preview deployment and route-specific browser/accessibility/Lighthouse QA.
 - [ ] Manual screen-reader review remains a human acceptance check before production promotion.
 - [ ] Verify the actual production website source repository or approved deployment route.
-- [ ] If using `bio.hrus.ir`, complete owner-controlled DNS verification, GitHub Pages custom-domain configuration, and HTTPS validation.
+- [ ] If using `bio.hrus.ir`, complete owner-controlled DNS verification, Cloudflare Pages custom-domain configuration, and HTTPS validation.
 - [ ] Re-run the full QA workflow on the final production hostname.
 
 Historical baseline evidence (root-level biography preview only):
