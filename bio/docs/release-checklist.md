@@ -1,6 +1,6 @@
 # HORUS Founder Page — Release Checklist
 
-> The interaction and design checkmarks below record the previously verified root-level preview baseline (run #275). They do not certify the relocated `/bio/` route. Route-specific deployment and QA remain pending until GitHub Actions can obtain a runner.
+> The interaction and design checkmarks below record the previously verified root-level preview baseline (run #275). They do not certify the relocated `/bio/` route. This Cloudflare Pages branch is not in the GitHub Pages workflow's push filters; deployment requires the separately authorized Cloudflare Pages project, followed by route-specific browser and accessibility QA.
 
 
 ## 1. Identity, content and assets
@@ -51,8 +51,9 @@
 
 ## 5. SEO and social metadata
 
-- [x] Biography canonical, Open Graph, Twitter, and Person/Organization schema URLs target the `/bio/` route in the proposed branch.
-- [x] Root sitemap includes both the homepage and `/bio/`.
+- [x] Biography canonical, Open Graph, Twitter, and Person/Organization schema entries exist and point to the `/bio/` route.
+- [ ] Current Cloudflare preview metadata still carries the former GitHub Pages hostname; replace it only after the actual Pages hostname is confirmed.
+- [ ] Populate the root sitemap with the homepage and `/bio/` only after the approved hostname is known; the Cloudflare preview sitemap is intentionally empty.
 - [ ] Verify route metadata and social image URLs against the deployed route after successful deployment.
 
 - [x] Cloudflare preview branch is protected with `noindex,nofollow,noarchive` via both HTML metadata and `_headers`.
